@@ -25,6 +25,7 @@ import { ExchangeRateDrawer } from './components/ExchangeRateDrawer';
 import { FaqSection } from './components/FaqSection';
 import { IndiaRegimeCompare } from './components/IndiaRegimeCompare';
 import { PrintSummaryCard } from './components/PrintSummaryCard';
+import { SeoInsightsSection } from './components/SeoInsightsSection';
 import { SalaryLadder } from './components/SalaryLadder';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { getTotalProgrammaticRouteCount } from './data/programmaticSalaries';
@@ -118,6 +119,11 @@ export default function App() {
   );
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [compareCountryB, setCompareCountryB] = useState<CountrySlug | undefined>(() => {
+    if (typeof window === 'undefined') return undefined;
+    const cb = new URLSearchParams(window.location.search).get('compare') as CountrySlug | null;
+    return cb && COUNTRY_BY_SLUG[cb] ? cb : undefined;
+  });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [hubRegionFilter, setHubRegionFilter] = useState<'All' | WorldRegion>('All');
@@ -251,6 +257,8 @@ export default function App() {
       setActiveTab('compare');
       const qc = searchParams.get('country') as CountrySlug | null;
       const qs = Number(searchParams.get('salary'));
+      const qcb = searchParams.get('compare') as CountrySlug | null;
+      setCompareCountryB(qcb && COUNTRY_BY_SLUG[qcb] ? qcb : undefined);
       if (qc && COUNTRY_BY_SLUG[qc]) {
         const qCfg = COUNTRY_BY_SLUG[qc];
         setCountrySlug(qc);
@@ -718,6 +726,7 @@ export default function App() {
               exchangeRates={exchangeRates}
               initialCountryA={countrySlug}
               initialSalaryA={grossAnnual}
+              initialCountryB={compareCountryB}
               taxYear={taxYear}
               t={t}
             />
@@ -984,6 +993,15 @@ export default function App() {
               )}
             </div>
           </div>
+        )}
+
+        {/* Semantic keyword-rich H2 breakdown, monthly/hourly net & City 1 vs City 2 savings */}
+        {(routeKind === 'home' || routeKind === 'country' || routeKind === 'salary') && (
+          <SeoInsightsSection
+            country={country}
+            result={result}
+            taxYear={taxYear}
+          />
         )}
 
         {/* Salary Ladder & Regional Switcher on programmatic salary pages */}

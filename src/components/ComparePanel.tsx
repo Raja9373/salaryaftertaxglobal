@@ -20,6 +20,7 @@ interface ComparePanelProps {
   exchangeRates: Record<CurrencyCode, number>;
   initialCountryA?: CountrySlug;
   initialSalaryA?: number;
+  initialCountryB?: CountrySlug;
   taxYear?: number;
   t: TranslationDictionary;
 }
@@ -28,6 +29,7 @@ export function ComparePanel({
   exchangeRates,
   initialCountryA = 'india',
   initialSalaryA = 2500000,
+  initialCountryB,
   taxYear = TAX_YEAR,
   t,
 }: ComparePanelProps) {
@@ -45,13 +47,18 @@ export function ComparePanel({
   });
 
   const [offerB, setOfferB] = useState<OfferState>(() => {
-    const fallback: CountrySlug = initialCountryA === 'us' ? 'uk' : 'us';
+    const fallback: CountrySlug =
+      initialCountryB && initialCountryB !== initialCountryA
+        ? initialCountryB
+        : initialCountryA === 'us'
+        ? 'uk'
+        : 'us';
     const cfg = COUNTRY_BY_SLUG[fallback];
     return {
       countrySlug: fallback,
       regionId: cfg.defaultRegionId,
       cityId: fallback === 'us' ? 'austin' : cfg.defaultCityId,
-      grossAnnual: fallback === 'us' ? 95000 : 55000,
+      grossAnnual: cfg.defaultSalary,
       regimeId: cfg.hasRegimeToggle ? 'new' : undefined,
     };
   });
@@ -66,6 +73,18 @@ export function ComparePanel({
       regimeId: cfg.hasRegimeToggle ? 'new' : undefined,
     });
   }, [initialCountryA, initialSalaryA]);
+
+  useEffect(() => {
+    if (!initialCountryB || !COUNTRY_BY_SLUG[initialCountryB]) return;
+    const cfg = COUNTRY_BY_SLUG[initialCountryB];
+    setOfferB({
+      countrySlug: initialCountryB,
+      regionId: cfg.defaultRegionId,
+      cityId: initialCountryB === 'us' ? 'austin' : cfg.defaultCityId,
+      grossAnnual: cfg.defaultSalary,
+      regimeId: cfg.hasRegimeToggle ? 'new' : undefined,
+    });
+  }, [initialCountryB]);
 
   const computeOffer = (o: OfferState) => {
     const cfg = COUNTRY_BY_SLUG[o.countrySlug];

@@ -137,7 +137,7 @@ export function findCityRoute(
 }
 
 /**
- * Returns up to 2 nearby lower and 2 nearby higher salary tiers for internal ladder linking.
+ * Returns up to 3 nearby lower and 3 nearby higher salary tiers for internal ladder linking.
  */
 export function getNearbySalaries(
   countrySlug: CountrySlug,
@@ -157,8 +157,8 @@ export function getNearbySalaries(
     }
   }
 
-  const lower = list.filter((s) => s < currentAmount).slice(-2);
-  const higher = list.filter((s) => s > currentAmount).slice(0, 2);
+  const lower = list.filter((s) => s < currentAmount).slice(-3);
+  const higher = list.filter((s) => s > currentAmount).slice(0, 3);
   return { lower, higher, baseList: list };
 }
 

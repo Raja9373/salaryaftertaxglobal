@@ -42,8 +42,33 @@ function clampMetaDescription(text: string): string {
 }
 
 function clampTitle(text: string): string {
-  if (text.length <= 60) return text;
-  return text.slice(0, 60).trimEnd();
+  if (text.length <= 62) return text;
+  const trimmed = text.slice(0, 62);
+  const lastSpace = trimmed.lastIndexOf(' ');
+  return (lastSpace > 42 ? trimmed.slice(0, lastSpace) : trimmed).trimEnd();
+}
+
+function getLocalTaxHook(countrySlug: CountrySlug, regionSlug?: string): string | undefined {
+  if (countrySlug === 'us') {
+    if (regionSlug === 'texas' || regionSlug === 'florida' || regionSlug === 'washington') {
+      return '0% State Tax';
+    }
+    if (regionSlug === 'california') return 'CA + SDI';
+    if (regionSlug === 'new-york') return 'NY State Tax';
+  }
+  if (countrySlug === 'canada') {
+    if (regionSlug === 'ontario') return 'ON + CPP/EI';
+    if (regionSlug === 'british-columbia') return 'BC + CPP/EI';
+  }
+  if (countrySlug === 'switzerland') {
+    if (regionSlug === 'zurich') return 'ZH Canton Tax';
+    if (regionSlug === 'zug') return 'Low Canton Tax';
+    if (regionSlug === 'geneva') return 'GE Canton Tax';
+  }
+  if (countrySlug === 'uae' || countrySlug === 'qatar' || countrySlug === 'saudi-arabia') {
+    return '0% Income Tax';
+  }
+  return undefined;
 }
 
 export function buildSeoPayload(params: {
@@ -91,24 +116,46 @@ export function buildSeoPayload(params: {
       : `${country.name}${locSuffix}`;
   const cityLabel = cityName || subDisplayName || country.shortName;
 
+  const localTaxHook = getLocalTaxHook(countrySlug, regionSlug);
+  const isEn = locale === DEFAULT_LOCALE;
   const savingsFormatted =
     monthlySavingsLocal !== undefined
       ? formatMoney(monthlySavingsLocal, country.currency)
       : undefined;
 
-  const faqs: PageFaqItem[] = t.seo.faqs({
-    gross: grossStr,
-    place: placeFull,
-    faqPlace,
-    cityLabel,
-    year: TAX_YEAR,
-    netAnnual: netAnnualStr,
-    netMonthly: netMonthlyStr,
-    totalTax: totalTaxStr,
-    eff: effStr,
-    marg: margStr,
-    savingsFormatted,
-  });
+  const faqs: PageFaqItem[] = isEn
+    ? [
+        {
+          question: `How much is ${grossStr} a year after tax in ${faqPlace}?`,
+          answer: `In ${TAX_YEAR}, a ${grossStr} gross salary in ${faqPlace}${localTaxHook ? ` (${localTaxHook})` : ''} leaves about ${netAnnualStr} per year after ${totalTaxStr} in income taxes and mandatory social contributions — an effective tax rate of ${effStr} and a marginal rate of ${margStr}.`,
+        },
+        {
+          question: `What is the monthly take-home pay on a ${grossStr} salary in ${faqPlace} in ${TAX_YEAR}?`,
+          answer: `On ${grossStr} gross in ${faqPlace} in ${TAX_YEAR}, your estimated monthly paycheck after tax and social deductions is ${netMonthlyStr}/mo (${netAnnualStr}/yr). Adjust pension deductions or regional toggles above to fine-tune your exact net pay.`,
+        },
+        {
+          question: `Is ${grossStr} a good salary to live comfortably in ${cityLabel}?`,
+          answer:
+            monthlySavingsLocal !== undefined && savingsFormatted
+              ? monthlySavingsLocal >= 0
+                ? `Yes — after typical single-adult monthly living costs in ${cityLabel} (1BR rent, utilities, groceries, and transport), a ${netMonthlyStr}/mo take-home pay leaves an estimated ${savingsFormatted}/mo in real savings. Customize the PPP tab with your actual rent.`
+                : `It is tight in ${cityLabel}: baseline monthly costs exceed your ${netMonthlyStr}/mo net pay by ${formatMoney(Math.abs(monthlySavingsLocal), country.currency)}/mo. Sharing housing or choosing a lower-cost district can help keep your budget positive.`
+              : `Open the PPP & Living Costs tab to compare your ${netMonthlyStr}/mo net take-home pay against typical 1BR rent, utilities, groceries, and transport costs in ${cityLabel}.`,
+        },
+      ]
+    : t.seo.faqs({
+        gross: grossStr,
+        place: placeFull,
+        faqPlace,
+        cityLabel,
+        year: TAX_YEAR,
+        netAnnual: netAnnualStr,
+        netMonthly: netMonthlyStr,
+        totalTax: totalTaxStr,
+        eff: effStr,
+        marg: margStr,
+        savingsFormatted,
+      });
 
   const localizedUrl = (basePath: string) =>
     `${CANONICAL_ORIGIN}${withLocalePrefix(basePath, locale)}`;
@@ -140,8 +187,10 @@ export function buildSeoPayload(params: {
     const basePath = '/compare';
     return finalize(
       basePath,
-      t.seo.compareTitle(TAX_YEAR),
-      t.seo.compareDesc(TAX_YEAR),
+      isEn ? `Compare Salary After Tax Between Countries ${TAX_YEAR} (PPP Tool)` : t.seo.compareTitle(TAX_YEAR),
+      isEn
+        ? `Compare ${TAX_YEAR} net take-home pay, income tax, social contributions, and city living costs across 40 countries side by side with our free PPP tool.`
+        : t.seo.compareDesc(TAX_YEAR),
       t.seo.compareH1(TAX_YEAR),
       t.seo.compareQuickAnswer({
         gross: grossStr,
@@ -160,8 +209,10 @@ export function buildSeoPayload(params: {
     const basePath = '/reverse-calculator';
     return finalize(
       basePath,
-      t.seo.reverseTitle(TAX_YEAR),
-      t.seo.reverseDesc(TAX_YEAR),
+      isEn ? `Gross to Net & Reverse Salary Calculator ${TAX_YEAR} – Target Pay` : t.seo.reverseTitle(TAX_YEAR),
+      isEn
+        ? `Calculate the exact ${TAX_YEAR} gross annual salary required to hit your target monthly net take-home pay after taxes and social deductions in 40 countries.`
+        : t.seo.reverseDesc(TAX_YEAR),
       t.seo.reverseH1(TAX_YEAR),
       t.seo.reverseQuickAnswer({
         place: placeFull,
@@ -184,22 +235,41 @@ export function buildSeoPayload(params: {
       : `/${country.slug}/${amountSlug}-after-tax`;
 
     const placeForTitle = subDisplayName || country.shortName;
-    const rawTitle = t.seo.salaryTitle(grossStr, placeForTitle, TAX_YEAR);
+    const hookTitleCandidate =
+      isEn && localTaxHook
+        ? `${grossStr} After Tax in ${placeForTitle} (${localTaxHook}, ${TAX_YEAR})`
+        : undefined;
+    const baseSalaryTitle = isEn
+      ? `${grossStr} After Tax in ${placeForTitle} (${TAX_YEAR}) – Net Pay`
+      : t.seo.salaryTitle(grossStr, placeForTitle, TAX_YEAR);
     const chosenTitle =
-      rawTitle.length <= 60
-        ? rawTitle
+      isEn && hookTitleCandidate && hookTitleCandidate.length <= 62
+        ? hookTitleCandidate
+        : baseSalaryTitle.length <= 62
+        ? baseSalaryTitle
+        : isEn
+        ? `${grossStr} After Tax in ${placeForTitle} (${TAX_YEAR})`
         : t.seo.salaryTitleShort(grossStr, placeForTitle, TAX_YEAR);
 
     const savingsPhrase = savingsFormatted ? t.seo.savingsPhrase(savingsFormatted) : '';
-    const desc = t.seo.salaryDesc({
-      gross: grossStr,
-      place: placeForTitle,
-      netAnnual: netAnnualStr,
-      netMonthly: netMonthlyStr,
-      year: TAX_YEAR,
-      eff: effStr,
-      savingsPhrase,
-    });
+    const desc = isEn
+      ? `${grossStr} gross in ${placeForTitle}${localTaxHook ? ` (${localTaxHook})` : ''} is ${netAnnualStr} net/year (${netMonthlyStr}/mo) after ${effStr} tax in ${TAX_YEAR}. See full tax & living cost breakdown.`
+      : t.seo.salaryDesc({
+          gross: grossStr,
+          place: placeForTitle,
+          netAnnual: netAnnualStr,
+          netMonthly: netMonthlyStr,
+          year: TAX_YEAR,
+          eff: effStr,
+          savingsPhrase,
+        });
+
+    const quickAnswerSavings =
+      monthlySavingsLocal !== undefined && savingsFormatted
+        ? monthlySavingsLocal >= 0
+          ? `After baseline living costs in ${cityLabel}, estimated real savings are ${savingsFormatted}/mo.`
+          : `Baseline living costs in ${cityLabel} exceed net pay by ${formatMoney(Math.abs(monthlySavingsLocal), country.currency)}/mo.`
+        : `Compare your net pay against ${cityLabel} living costs below.`;
 
     const breadcrumbs = [
       { name: t.seo.homeBreadcrumb, url: localizedUrl('/') },
@@ -224,37 +294,57 @@ export function buildSeoPayload(params: {
       subDisplayName
         ? t.seo.salaryH1WithSub(grossStr, subDisplayName, TAX_YEAR)
         : t.seo.salaryH1Country(grossStr, country.name, TAX_YEAR),
-      t.seo.salaryQuickAnswer({
-        gross: grossStr,
-        place: placeFull,
-        year: TAX_YEAR,
-        netAnnual: netAnnualStr,
-        netMonthly: netMonthlyStr,
-        totalTax: totalTaxStr,
-        eff: effStr,
-        marg: margStr,
-      }),
+      isEn
+        ? `On ${grossStr} gross in ${placeFull} (${TAX_YEAR}), your estimated net take-home pay is ${netAnnualStr}/year (${netMonthlyStr}/month) after ${totalTaxStr} in taxes and social deductions. Effective tax rate: ${effStr}; marginal rate: ${margStr}. ${quickAnswerSavings}`
+        : t.seo.salaryQuickAnswer({
+            gross: grossStr,
+            place: placeFull,
+            year: TAX_YEAR,
+            netAnnual: netAnnualStr,
+            netMonthly: netMonthlyStr,
+            totalTax: totalTaxStr,
+            eff: effStr,
+            marg: margStr,
+          }),
       breadcrumbs
     );
   }
 
   if (routeKind === 'country') {
     const basePath = `/${country.routeSlug}`;
+    const fullCountryTitle = `${country.shortName} Salary After Tax Calculator ${TAX_YEAR} – Take-Home Pay`;
+    const countryTitle = isEn
+      ? fullCountryTitle.length <= 62
+        ? fullCountryTitle
+        : `${country.shortName} Salary After Tax ${TAX_YEAR} – Take-Home Pay`
+      : t.seo.countryTitle(country.shortName, TAX_YEAR);
+
+    const countrySavingsNote =
+      savingsFormatted && monthlySavingsLocal !== undefined
+        ? monthlySavingsLocal >= 0
+          ? `After typical ${cityLabel} living costs, real savings are about ${savingsFormatted}/mo.`
+          : `Compare with ${cityLabel} monthly rent and living expenses below.`
+        : `Compare take-home pay against ${cityLabel} living costs below.`;
+
     return finalize(
       basePath,
-      t.seo.countryTitle(country.shortName, TAX_YEAR),
-      t.seo.countryDesc(country.name, TAX_YEAR),
+      countryTitle,
+      isEn
+        ? `Calculate your ${TAX_YEAR} ${country.name} net take-home pay, income tax, social contributions & monthly salary after tax. Includes PPP city costs.`
+        : t.seo.countryDesc(country.name, TAX_YEAR),
       t.seo.countryH1(country.name, TAX_YEAR),
-      t.seo.countryQuickAnswer({
-        gross: grossStr,
-        place: placeFull,
-        year: TAX_YEAR,
-        netAnnual: netAnnualStr,
-        netMonthly: netMonthlyStr,
-        totalTax: totalTaxStr,
-        eff: effStr,
-        marg: margStr,
-      }),
+      isEn
+        ? `A typical ${grossStr} salary in ${placeFull} (${TAX_YEAR}) yields ${netAnnualStr}/year (${netMonthlyStr}/month) net after ${totalTaxStr} in taxes and social deductions. Effective rate: ${effStr}; marginal rate: ${margStr}. ${countrySavingsNote}`
+        : t.seo.countryQuickAnswer({
+            gross: grossStr,
+            place: placeFull,
+            year: TAX_YEAR,
+            netAnnual: netAnnualStr,
+            netMonthly: netMonthlyStr,
+            totalTax: totalTaxStr,
+            eff: effStr,
+            marg: margStr,
+          }),
       [
         { name: t.seo.homeBreadcrumb, url: localizedUrl('/') },
         { name: country.name, url: localizedUrl(basePath) },
@@ -263,20 +353,29 @@ export function buildSeoPayload(params: {
   }
 
   // Home
+  const homeSavingsNote =
+    savingsFormatted && monthlySavingsLocal !== undefined && monthlySavingsLocal >= 0
+      ? `After typical ${cityLabel} living costs, that leaves about ${savingsFormatted}/mo.`
+      : `Adjust country, city, or deductions to estimate real monthly savings.`;
+
   return finalize(
     '/',
-    t.seo.homeTitle(TAX_YEAR),
-    t.seo.homeDesc(TAX_YEAR),
+    isEn ? `Salary After Tax Calculator ${TAX_YEAR} – 40 Countries | Global` : t.seo.homeTitle(TAX_YEAR),
+    isEn
+      ? `Calculate exact ${TAX_YEAR} take-home pay, income tax, social contributions & monthly net salary across 40 countries. Includes PPP city living costs.`
+      : t.seo.homeDesc(TAX_YEAR),
     t.seo.homeH1(TAX_YEAR),
-    t.seo.homeQuickAnswer({
-      gross: grossStr,
-      place: placeFull,
-      year: TAX_YEAR,
-      netAnnual: netAnnualStr,
-      netMonthly: netMonthlyStr,
-      totalTax: totalTaxStr,
-      eff: effStr,
-    }),
+    isEn
+      ? `Estimate ${TAX_YEAR} take-home pay across 40 countries instantly. For example, ${grossStr} gross in ${placeFull} nets ${netAnnualStr}/year (${netMonthlyStr}/month) after ${totalTaxStr} in tax — ${effStr} effective and ${margStr} marginal. ${homeSavingsNote}`
+      : t.seo.homeQuickAnswer({
+          gross: grossStr,
+          place: placeFull,
+          year: TAX_YEAR,
+          netAnnual: netAnnualStr,
+          netMonthly: netMonthlyStr,
+          totalTax: totalTaxStr,
+          eff: effStr,
+        }),
     [{ name: t.seo.homeBreadcrumb, url: localizedUrl('/') }]
   );
 }

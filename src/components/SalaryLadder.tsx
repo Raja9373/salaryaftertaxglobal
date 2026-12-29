@@ -17,6 +17,16 @@ interface SalaryLadderProps {
   onNavigate: (path: string) => void;
 }
 
+const GLOBAL_COMPARE_HUBS: { slug: CountrySlug; label: string }[] = [
+  { slug: 'us', label: 'US' },
+  { slug: 'uk', label: 'UK' },
+  { slug: 'germany', label: 'Germany' },
+  { slug: 'uae', label: 'UAE' },
+  { slug: 'singapore', label: 'Singapore' },
+  { slug: 'canada', label: 'Canada' },
+  { slug: 'australia', label: 'Australia' },
+];
+
 export function SalaryLadder({
   countrySlug,
   countryName,
@@ -33,6 +43,7 @@ export function SalaryLadder({
   const nearby = [...lower, ...higher];
 
   const regionalGroup = REGIONAL_ROUTE_GROUPS.find((g) => g.country === countrySlug);
+  const compareHubs = GLOBAL_COMPARE_HUBS.filter((h) => h.slug !== countrySlug);
 
   const buildPath = (amt: number, overrideSubSlug?: string) => {
     const s = overrideSubSlug ?? subSlug;
@@ -44,6 +55,7 @@ export function SalaryLadder({
 
   const comparePath = `${withLocalePrefix('/compare', locale)}?country=${countrySlug}&salary=${Math.round(currentAmount)}`;
   const placeName = subSlug ? subSlug.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()) : countryName;
+  const currentLabel = formatSalaryLabelForCountry(countrySlug, currentAmount);
 
   return (
     <section
@@ -69,7 +81,7 @@ export function SalaryLadder({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap"
         >
           {t.actions.compareInAnotherCountry}
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </a>
       </div>
 
@@ -94,6 +106,27 @@ export function SalaryLadder({
           })}
         </div>
       )}
+
+      {/* Same Salary Globally loop links to /compare */}
+      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-slate-500 font-medium me-1">Same salary globally:</span>
+        {compareHubs.map((hub) => {
+          const href = `${comparePath}&compare=${hub.slug}`;
+          return (
+            <a
+              key={hub.slug}
+              href={href}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(href);
+              }}
+              className="px-2.5 py-1 rounded border border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-900 transition-colors whitespace-nowrap"
+            >
+              {currentLabel} vs {hub.label}
+            </a>
+          );
+        })}
+      </div>
 
       {/* State / Province / Canton cross-links for high-RPM regions */}
       {regionalGroup && (
