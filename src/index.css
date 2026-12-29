@@ -24,6 +24,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", var(--font-sans);
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4 {
+  font-family: "Noto Sans Arabic", var(--font-display);
+}
+
+[dir="rtl"] input[type="number"] {
+  direction: ltr;
+  text-align: start;
+}
+
 /* Custom accessible range slider styling */
 input[type="range"].fintech-slider {
   -webkit-appearance: none;

@@ -25,7 +25,7 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/80 transition-colors cursor-pointer"
+        className="w-full px-5 py-3.5 flex items-center justify-between text-start hover:bg-slate-50/80 transition-colors cursor-pointer"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
           <span className="font-medium text-slate-800">{t.fx.heading}</span>

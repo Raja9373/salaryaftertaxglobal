@@ -183,36 +183,36 @@ export function BonusPanel({ country, baseInput, baseResult, t }: BonusPanelProp
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
-                <th className="text-left px-4 py-2.5">{t.bonus.metricCol}</th>
-                <th className="text-right px-4 py-2.5">{t.bonus.currentCol}</th>
-                <th className="text-right px-4 py-2.5">{t.bonus.withHikeCol}</th>
-                <th className="text-right px-4 py-2.5">{t.bonus.diffCol}</th>
+                <th className="text-start px-4 py-2.5">{t.bonus.metricCol}</th>
+                <th className="text-end px-4 py-2.5">{t.bonus.currentCol}</th>
+                <th className="text-end px-4 py-2.5">{t.bonus.withHikeCol}</th>
+                <th className="text-end px-4 py-2.5">{t.bonus.diffCol}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
               <tr>
                 <td className="px-4 py-2.5 font-sans text-slate-700">{t.bonus.grossAnnualRow}</td>
-                <td className="px-4 py-2.5 text-right">{formatMoney(baseResult.grossAnnual, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right">{formatMoney(newResult.grossAnnual, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right text-slate-900">+{formatMoney(totalExtraGross, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end">{formatMoney(baseResult.grossAnnual, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end">{formatMoney(newResult.grossAnnual, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end text-slate-900">+{formatMoney(totalExtraGross, country.currency)}</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-sans text-slate-700">{t.metrics.totalTaxSocial}</td>
-                <td className="px-4 py-2.5 text-right">{formatMoney(baseResult.totalTax, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right">{formatMoney(newResult.totalTax, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right text-rose-700">+{formatMoney(extraTaxPaid, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end">{formatMoney(baseResult.totalTax, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end">{formatMoney(newResult.totalTax, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end text-rose-700">+{formatMoney(extraTaxPaid, country.currency)}</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-sans font-medium text-slate-900">{t.metrics.netAnnualTakeHome}</td>
-                <td className="px-4 py-2.5 text-right">{formatMoney(baseResult.netAnnual, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right font-semibold text-emerald-700">{formatMoney(newResult.netAnnual, country.currency)}</td>
-                <td className="px-4 py-2.5 text-right font-semibold text-emerald-700">+{formatMoney(netGain, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end">{formatMoney(baseResult.netAnnual, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end font-semibold text-emerald-700">{formatMoney(newResult.netAnnual, country.currency)}</td>
+                <td className="px-4 py-2.5 text-end font-semibold text-emerald-700">+{formatMoney(netGain, country.currency)}</td>
               </tr>
               <tr>
                 <td className="px-4 py-2.5 font-sans text-slate-700">{t.metrics.effectiveTaxRate}</td>
-                <td className="px-4 py-2.5 text-right">{formatPercent(baseResult.effectiveTaxRate)}</td>
-                <td className="px-4 py-2.5 text-right">{formatPercent(newResult.effectiveTaxRate)}</td>
-                <td className="px-4 py-2.5 text-right text-slate-700">
+                <td className="px-4 py-2.5 text-end">{formatPercent(baseResult.effectiveTaxRate)}</td>
+                <td className="px-4 py-2.5 text-end">{formatPercent(newResult.effectiveTaxRate)}</td>
+                <td className="px-4 py-2.5 text-end text-slate-700">
                   {newResult.effectiveTaxRate >= baseResult.effectiveTaxRate ? '+' : ''}
                   {formatPercent(newResult.effectiveTaxRate - baseResult.effectiveTaxRate)}
                 </td>

@@ -20,6 +20,7 @@ export interface PageFaqItem {
 export interface PageSeoPayload {
   locale: LocaleCode;
   htmlLang: string;
+  dir: 'ltr' | 'rtl';
   ogLocale: string;
   title: string;
   description: string;
@@ -122,6 +123,7 @@ export function buildSeoPayload(params: {
   ): PageSeoPayload => ({
     locale,
     htmlLang: locDef.htmlLang,
+    dir: locDef.dir,
     ogLocale: locDef.ogLocale,
     title: clampTitle(title),
     description: clampMetaDescription(description),
@@ -328,6 +330,7 @@ export function buildTrustPageSeoPayload(page: TrustPageSlug): PageSeoPayload {
   return {
     locale: DEFAULT_LOCALE,
     htmlLang: 'en',
+    dir: 'ltr',
     ogLocale: 'en_US',
     title: clampTitle(meta.title),
     description: clampMetaDescription(meta.description),
@@ -348,8 +351,9 @@ export function buildTrustPageSeoPayload(page: TrustPageSlug): PageSeoPayload {
 export function applySeoHead(payload: PageSeoPayload): void {
   if (typeof document === 'undefined') return;
 
-  // Dynamic <html lang="...">
+  // Dynamic <html lang="..." dir="...">
   document.documentElement.lang = payload.htmlLang;
+  document.documentElement.dir = payload.dir;
   document.title = payload.title;
 
   const setMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
@@ -379,7 +383,7 @@ export function applySeoHead(payload: PageSeoPayload): void {
   }
   canonical.setAttribute('href', payload.canonicalUrl);
 
-  // Complete hreflang cluster (en, es, de, fr, pt, hi + x-default)
+  // Complete 18-locale hreflang cluster + x-default
   document.querySelectorAll('link[rel="alternate"][data-satg-hreflang="1"]').forEach((el) => el.remove());
   for (const entry of payload.hreflangs) {
     const link = document.createElement('link');

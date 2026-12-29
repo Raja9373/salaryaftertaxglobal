@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
   countryCount: 40,
   currencyCount: 30,
   cityCount: 80,
-  localeCount: 12,
+  localeCount: 18,
 } as const;
 
 export const ADSENSE_CONFIG = {

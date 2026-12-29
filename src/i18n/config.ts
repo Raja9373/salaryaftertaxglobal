@@ -10,11 +10,18 @@ export type LocaleCode =
   | 'ja'
   | 'ko'
   | 'pl'
-  | 'tr';
+  | 'tr'
+  | 'ar'
+  | 'sv'
+  | 'nb'
+  | 'da'
+  | 'fi'
+  | 'cs';
 
 export interface LocaleDefinition {
   code: LocaleCode;
   htmlLang: string;
+  dir: 'ltr' | 'rtl';
   ogLocale: string;
   nativeName: string;
   englishName: string;
@@ -31,6 +38,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'en',
     htmlLang: 'en',
+    dir: 'ltr',
     ogLocale: 'en_US',
     nativeName: 'English',
     englishName: 'English',
@@ -42,6 +50,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'es',
     htmlLang: 'es',
+    dir: 'ltr',
     ogLocale: 'es_ES',
     nativeName: 'Español',
     englishName: 'Spanish',
@@ -53,6 +62,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'de',
     htmlLang: 'de',
+    dir: 'ltr',
     ogLocale: 'de_DE',
     nativeName: 'Deutsch',
     englishName: 'German',
@@ -64,6 +74,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'fr',
     htmlLang: 'fr',
+    dir: 'ltr',
     ogLocale: 'fr_FR',
     nativeName: 'Français',
     englishName: 'French',
@@ -75,6 +86,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'pt',
     htmlLang: 'pt',
+    dir: 'ltr',
     ogLocale: 'pt_BR',
     nativeName: 'Português',
     englishName: 'Portuguese',
@@ -86,6 +98,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'hi',
     htmlLang: 'hi',
+    dir: 'ltr',
     ogLocale: 'hi_IN',
     nativeName: 'हिन्दी',
     englishName: 'Hindi',
@@ -97,6 +110,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'it',
     htmlLang: 'it',
+    dir: 'ltr',
     ogLocale: 'it_IT',
     nativeName: 'Italiano',
     englishName: 'Italian',
@@ -108,6 +122,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'nl',
     htmlLang: 'nl',
+    dir: 'ltr',
     ogLocale: 'nl_NL',
     nativeName: 'Nederlands',
     englishName: 'Dutch',
@@ -119,6 +134,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'ja',
     htmlLang: 'ja',
+    dir: 'ltr',
     ogLocale: 'ja_JP',
     nativeName: '日本語',
     englishName: 'Japanese',
@@ -130,6 +146,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'ko',
     htmlLang: 'ko',
+    dir: 'ltr',
     ogLocale: 'ko_KR',
     nativeName: '한국어',
     englishName: 'Korean',
@@ -141,6 +158,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'pl',
     htmlLang: 'pl',
+    dir: 'ltr',
     ogLocale: 'pl_PL',
     nativeName: 'Polski',
     englishName: 'Polish',
@@ -152,6 +170,7 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
   {
     code: 'tr',
     htmlLang: 'tr',
+    dir: 'ltr',
     ogLocale: 'tr_TR',
     nativeName: 'Türkçe',
     englishName: 'Turkish',
@@ -159,6 +178,78 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
     flag: '🇹🇷',
     prefix: '/tr',
     numberLocale: 'tr-TR',
+  },
+  {
+    code: 'ar',
+    htmlLang: 'ar',
+    dir: 'rtl',
+    ogLocale: 'ar_AE',
+    nativeName: 'العربية',
+    englishName: 'Arabic',
+    shortCode: 'AR',
+    flag: '🇸🇦',
+    prefix: '/ar',
+    numberLocale: 'ar-u-nu-latn',
+  },
+  {
+    code: 'sv',
+    htmlLang: 'sv',
+    dir: 'ltr',
+    ogLocale: 'sv_SE',
+    nativeName: 'Svenska',
+    englishName: 'Swedish',
+    shortCode: 'SV',
+    flag: '🇸🇪',
+    prefix: '/sv',
+    numberLocale: 'sv-SE',
+  },
+  {
+    code: 'nb',
+    htmlLang: 'nb',
+    dir: 'ltr',
+    ogLocale: 'nb_NO',
+    nativeName: 'Norsk',
+    englishName: 'Norwegian Bokmål',
+    shortCode: 'NB',
+    flag: '🇳🇴',
+    prefix: '/nb',
+    numberLocale: 'nb-NO',
+  },
+  {
+    code: 'da',
+    htmlLang: 'da',
+    dir: 'ltr',
+    ogLocale: 'da_DK',
+    nativeName: 'Dansk',
+    englishName: 'Danish',
+    shortCode: 'DA',
+    flag: '🇩🇰',
+    prefix: '/da',
+    numberLocale: 'da-DK',
+  },
+  {
+    code: 'fi',
+    htmlLang: 'fi',
+    dir: 'ltr',
+    ogLocale: 'fi_FI',
+    nativeName: 'Suomi',
+    englishName: 'Finnish',
+    shortCode: 'FI',
+    flag: '🇫🇮',
+    prefix: '/fi',
+    numberLocale: 'fi-FI',
+  },
+  {
+    code: 'cs',
+    htmlLang: 'cs',
+    dir: 'ltr',
+    ogLocale: 'cs_CZ',
+    nativeName: 'Čeština',
+    englishName: 'Czech',
+    shortCode: 'CS',
+    flag: '🇨🇿',
+    prefix: '/cs',
+    numberLocale: 'cs-CZ',
   },
 ];
 

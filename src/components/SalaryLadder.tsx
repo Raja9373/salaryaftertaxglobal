@@ -98,7 +98,7 @@ export function SalaryLadder({
       {/* State / Province / Canton cross-links for high-RPM regions */}
       {regionalGroup && (
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-500 mr-1">{t.salaryLadder.sameSalaryByRegion}</span>
+          <span className="text-slate-500 me-1">{t.salaryLadder.sameSalaryByRegion}</span>
           {regionalGroup.regions.map((r) => {
             const isActive = regionSlug === r.slug;
             const href = buildPath(currentAmount, r.slug);

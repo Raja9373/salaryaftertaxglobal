@@ -142,9 +142,9 @@ export function BreakdownChart({ result, t }: BreakdownChartProps) {
                 <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${seg.swatchClass}`} aria-hidden="true" />
                 <span className="text-slate-700 truncate">{seg.label}</span>
               </div>
-              <div className="flex items-center gap-3 shrink-0 tabular-nums font-mono">
+              <div dir="ltr" className="flex items-center gap-3 shrink-0 tabular-nums font-mono">
                 <span className="text-slate-500 text-xs">{formatPercent(seg.pct)}</span>
-                <span className="font-medium text-slate-900 min-w-[88px] text-right">
+                <span className="font-medium text-slate-900 min-w-[88px] text-end">
                   {formatMoney(seg.amount, result.currency)}
                 </span>
               </div>

@@ -329,11 +329,11 @@ export function ComparePanel({
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs font-medium text-slate-600 border-b border-slate-200">
               <tr>
-                <th className="text-left px-5 py-3">{t.compare.metricCol}</th>
-                <th className="text-right px-5 py-3">
+                <th className="text-start px-5 py-3">{t.compare.metricCol}</th>
+                <th className="text-end px-5 py-3">
                   {t.compare.offerA} · {resA.city.name}
                 </th>
-                <th className="text-right px-5 py-3">
+                <th className="text-end px-5 py-3">
                   {t.compare.offerB} · {resB.city.name}
                 </th>
               </tr>
@@ -341,42 +341,42 @@ export function ComparePanel({
             <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
               <tr>
                 <td className="px-5 py-3 font-sans text-slate-700">{t.compare.grossAnnualLocal}</td>
-                <td className="px-5 py-3 text-right">{formatMoney(resA.tax.grossAnnual, resA.cfg.currency)}</td>
-                <td className="px-5 py-3 text-right">{formatMoney(resB.tax.grossAnnual, resB.cfg.currency)}</td>
+                <td className="px-5 py-3 text-end">{formatMoney(resA.tax.grossAnnual, resA.cfg.currency)}</td>
+                <td className="px-5 py-3 text-end">{formatMoney(resB.tax.grossAnnual, resB.cfg.currency)}</td>
               </tr>
               <tr>
                 <td className="px-5 py-3 font-sans text-slate-700">{t.compare.netAnnualLocal}</td>
-                <td className="px-5 py-3 text-right font-medium text-slate-900">{formatMoney(resA.tax.netAnnual, resA.cfg.currency)}</td>
-                <td className="px-5 py-3 text-right font-medium text-slate-900">{formatMoney(resB.tax.netAnnual, resB.cfg.currency)}</td>
+                <td className="px-5 py-3 text-end font-medium text-slate-900">{formatMoney(resA.tax.netAnnual, resA.cfg.currency)}</td>
+                <td className="px-5 py-3 text-end font-medium text-slate-900">{formatMoney(resB.tax.netAnnual, resB.cfg.currency)}</td>
               </tr>
               <tr>
                 <td className="px-5 py-3 font-sans text-slate-700">{t.metrics.effectiveTaxRate}</td>
-                <td className="px-5 py-3 text-right text-amber-700">{formatPercent(resA.tax.effectiveTaxRate)}</td>
-                <td className="px-5 py-3 text-right text-amber-700">{formatPercent(resB.tax.effectiveTaxRate)}</td>
+                <td className="px-5 py-3 text-end text-amber-700">{formatPercent(resA.tax.effectiveTaxRate)}</td>
+                <td className="px-5 py-3 text-end text-amber-700">{formatPercent(resB.tax.effectiveTaxRate)}</td>
               </tr>
               <tr className="bg-slate-50/40">
                 <td className="px-5 py-3 font-sans text-slate-700">{t.compare.netMonthlyDisp(displayCurrency)}</td>
-                <td className="px-5 py-3 text-right text-slate-900">{formatMoney(resA.netMonthlyDisp, displayCurrency)}</td>
-                <td className="px-5 py-3 text-right text-slate-900">{formatMoney(resB.netMonthlyDisp, displayCurrency)}</td>
+                <td className="px-5 py-3 text-end text-slate-900">{formatMoney(resA.netMonthlyDisp, displayCurrency)}</td>
+                <td className="px-5 py-3 text-end text-slate-900">{formatMoney(resB.netMonthlyDisp, displayCurrency)}</td>
               </tr>
               <tr className="bg-slate-50/40">
                 <td className="px-5 py-3 font-sans text-slate-700">{t.compare.estLivingCostDisp(displayCurrency)}</td>
-                <td className="px-5 py-3 text-right text-rose-700">-{formatMoney(resA.livingMonthlyDisp, displayCurrency)}</td>
-                <td className="px-5 py-3 text-right text-rose-700">-{formatMoney(resB.livingMonthlyDisp, displayCurrency)}</td>
+                <td className="px-5 py-3 text-end text-rose-700">-{formatMoney(resA.livingMonthlyDisp, displayCurrency)}</td>
+                <td className="px-5 py-3 text-end text-rose-700">-{formatMoney(resB.livingMonthlyDisp, displayCurrency)}</td>
               </tr>
               <tr>
                 <td className="px-5 py-3.5 font-sans font-semibold text-slate-900">
                   {t.compare.realMonthlySavingsDisp(displayCurrency)}
                 </td>
                 <td
-                  className={`px-5 py-3.5 text-right font-bold ${
+                  className={`px-5 py-3.5 text-end font-bold ${
                     savingsWinner === 'A' ? 'text-emerald-700' : resA.savingsMonthlyDisp < 0 ? 'text-rose-700' : 'text-slate-900'
                   }`}
                 >
                   {formatMoney(resA.savingsMonthlyDisp, displayCurrency)}
                 </td>
                 <td
-                  className={`px-5 py-3.5 text-right font-bold ${
+                  className={`px-5 py-3.5 text-end font-bold ${
                     savingsWinner === 'B' ? 'text-emerald-700' : resB.savingsMonthlyDisp < 0 ? 'text-rose-700' : 'text-slate-900'
                   }`}
                 >
@@ -385,8 +385,8 @@ export function ComparePanel({
               </tr>
               <tr>
                 <td className="px-5 py-3 font-sans text-slate-700">{t.compare.nycPppNetAnnual}</td>
-                <td className="px-5 py-3 text-right text-slate-600">{formatMoney(resA.pppNetAnnualUsd, 'USD')}</td>
-                <td className="px-5 py-3 text-right text-slate-600">{formatMoney(resB.pppNetAnnualUsd, 'USD')}</td>
+                <td className="px-5 py-3 text-end text-slate-600">{formatMoney(resA.pppNetAnnualUsd, 'USD')}</td>
+                <td className="px-5 py-3 text-end text-slate-600">{formatMoney(resB.pppNetAnnualUsd, 'USD')}</td>
               </tr>
             </tbody>
           </table>

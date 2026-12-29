@@ -277,7 +277,7 @@ function MethodologyContent({ onNavigate }: { onNavigate: (path: string) => void
           of our {SITE_CONFIG.cityCount}+ major cities includes an illustrative monthly living-cost
           baseline in local currency covering four core categories:
         </p>
-        <ul className="list-disc pl-5 text-sm text-slate-600 space-y-1.5">
+        <ul className="list-disc ps-5 text-sm text-slate-600 space-y-1.5">
           <li><strong>1BR Apartment Rent:</strong> Typical central/commuter-fringe single-adult rent estimate.</li>
           <li><strong>Utilities &amp; Internet:</strong> Electricity, heating/cooling, water, mobile, and broadband.</li>
           <li><strong>Groceries:</strong> Standard home-cooked monthly grocery basket for one adult.</li>
@@ -388,7 +388,7 @@ function PrivacyPolicyContent({ onNavigate }: { onNavigate: (path: string) => vo
           To keep {SITE_CONFIG.domain} free to use, we partner with or plan to display advertising
           served by <strong>Google AdSense</strong> and third-party advertising vendors. Please note:
         </p>
-        <ul className="list-disc pl-5 text-sm text-slate-600 space-y-2 leading-relaxed">
+        <ul className="list-disc ps-5 text-sm text-slate-600 space-y-2 leading-relaxed">
           <li>
             Third-party vendors, including Google, use cookies (such as the DoubleClick/advertising
             cookie) and similar identifiers to serve ads based on a user&apos;s prior visits to this
@@ -680,7 +680,7 @@ function ContactContent({ onNavigate }: { onNavigate: (path: string) => void }) 
             To help us review and verify updates quickly across our {SITE_CONFIG.countryCount}{' '}
             countries, please include:
           </p>
-          <ul className="list-disc pl-5 text-sm text-slate-600 space-y-2 leading-relaxed">
+          <ul className="list-disc ps-5 text-sm text-slate-600 space-y-2 leading-relaxed">
             <li>
               <strong>Tax bracket or cap updates:</strong> Country, tax year ({TAX_YEAR} or{' '}
               {TAX_YEAR - 1}), affected salary band or contribution rate, and a link to the

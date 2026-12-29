@@ -67,12 +67,12 @@ export function IndiaRegimeCompare({
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-xs font-medium text-slate-500">
             <tr>
-              <th className="text-left px-5 py-2.5">{t.indiaRegime.regimeCol}</th>
-              <th className="text-right px-4 py-2.5">{t.indiaRegime.taxableIncomeCol}</th>
-              <th className="text-right px-4 py-2.5">{t.indiaRegime.totalTaxCessCol}</th>
-              <th className="text-right px-4 py-2.5">{t.indiaRegime.netMonthlyCol}</th>
-              <th className="text-right px-4 py-2.5">{t.indiaRegime.effRateCol}</th>
-              <th className="text-right px-5 py-2.5">{t.indiaRegime.actionCol}</th>
+              <th className="text-start px-5 py-2.5">{t.indiaRegime.regimeCol}</th>
+              <th className="text-end px-4 py-2.5">{t.indiaRegime.taxableIncomeCol}</th>
+              <th className="text-end px-4 py-2.5">{t.indiaRegime.totalTaxCessCol}</th>
+              <th className="text-end px-4 py-2.5">{t.indiaRegime.netMonthlyCol}</th>
+              <th className="text-end px-4 py-2.5">{t.indiaRegime.effRateCol}</th>
+              <th className="text-end px-5 py-2.5">{t.indiaRegime.actionCol}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
@@ -80,19 +80,19 @@ export function IndiaRegimeCompare({
               <td className="px-5 py-2.5 font-sans font-medium text-slate-900 whitespace-nowrap">
                 {t.indiaRegime.newRegimeDefault}
               </td>
-              <td className="px-4 py-2.5 text-right text-slate-600">
+              <td className="px-4 py-2.5 text-end text-slate-600">
                 {formatMoney(newRes.taxableIncome, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right text-rose-700">
+              <td className="px-4 py-2.5 text-end text-rose-700">
                 {formatMoney(newRes.totalTax, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right font-semibold text-emerald-700">
+              <td className="px-4 py-2.5 text-end font-semibold text-emerald-700">
                 {formatMoney(newRes.periods.monthly, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right text-slate-600">
+              <td className="px-4 py-2.5 text-end text-slate-600">
                 {formatPercent(newRes.effectiveTaxRate)}
               </td>
-              <td className="px-5 py-2.5 text-right font-sans">
+              <td className="px-5 py-2.5 text-end font-sans">
                 <button
                   type="button"
                   onClick={() => onSelectRegime('new')}
@@ -110,19 +110,19 @@ export function IndiaRegimeCompare({
               <td className="px-5 py-2.5 font-sans font-medium text-slate-900 whitespace-nowrap">
                 {t.indiaRegime.oldRegime}
               </td>
-              <td className="px-4 py-2.5 text-right text-slate-600">
+              <td className="px-4 py-2.5 text-end text-slate-600">
                 {formatMoney(oldRes.taxableIncome, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right text-rose-700">
+              <td className="px-4 py-2.5 text-end text-rose-700">
                 {formatMoney(oldRes.totalTax, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
+              <td className="px-4 py-2.5 text-end font-semibold text-slate-900">
                 {formatMoney(oldRes.periods.monthly, 'INR')}
               </td>
-              <td className="px-4 py-2.5 text-right text-slate-600">
+              <td className="px-4 py-2.5 text-end text-slate-600">
                 {formatPercent(oldRes.effectiveTaxRate)}
               </td>
-              <td className="px-5 py-2.5 text-right font-sans">
+              <td className="px-5 py-2.5 text-end font-sans">
                 <button
                   type="button"
                   onClick={() => onSelectRegime('old')}

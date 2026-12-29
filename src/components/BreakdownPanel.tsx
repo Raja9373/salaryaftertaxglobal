@@ -87,13 +87,13 @@ export function BreakdownPanel({ country, result, t }: BreakdownPanelProps) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs font-medium text-slate-500">
               <tr>
-                <th className="text-left px-5 sm:px-6 py-3">{t.breakdown.periodCol}</th>
-                <th className="text-right px-4 py-3">{t.metrics.grossPay}</th>
-                <th className="text-right px-4 py-3">{t.metrics.totalTaxSocial}</th>
+                <th className="text-start px-5 sm:px-6 py-3">{t.breakdown.periodCol}</th>
+                <th className="text-end px-4 py-3">{t.metrics.grossPay}</th>
+                <th className="text-end px-4 py-3">{t.metrics.totalTaxSocial}</th>
                 {result.preTaxDeduction > 0 && (
-                  <th className="text-right px-4 py-3">{t.metrics.preTax}</th>
+                  <th className="text-end px-4 py-3">{t.metrics.preTax}</th>
                 )}
-                <th className="text-right px-5 sm:px-6 py-3 text-emerald-700">{t.metrics.netPay}</th>
+                <th className="text-end px-5 sm:px-6 py-3 text-emerald-700">{t.metrics.netPay}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
@@ -102,18 +102,18 @@ export function BreakdownPanel({ country, result, t }: BreakdownPanelProps) {
                   <td className="px-5 sm:px-6 py-2.5 font-sans font-medium text-slate-800 whitespace-nowrap">
                     {row.label}
                   </td>
-                  <td className="px-4 py-2.5 text-right text-slate-600 whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-end text-slate-600 whitespace-nowrap">
                     {formatMoney(row.gross, result.currency, { decimals: row.key === 'hourly' ? 2 : 0 })}
                   </td>
-                  <td className="px-4 py-2.5 text-right text-rose-700 whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-end text-rose-700 whitespace-nowrap">
                     -{formatMoney(row.tax, result.currency, { decimals: row.key === 'hourly' ? 2 : 0 })}
                   </td>
                   {result.preTaxDeduction > 0 && (
-                    <td className="px-4 py-2.5 text-right text-sky-700 whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-end text-sky-700 whitespace-nowrap">
                       -{formatMoney(row.ded, result.currency, { decimals: row.key === 'hourly' ? 2 : 0 })}
                     </td>
                   )}
-                  <td className="px-5 sm:px-6 py-2.5 text-right font-semibold text-emerald-700 whitespace-nowrap">
+                  <td className="px-5 sm:px-6 py-2.5 text-end font-semibold text-emerald-700 whitespace-nowrap">
                     {formatMoney(row.net, result.currency, { decimals: row.key === 'hourly' ? 2 : 0 })}
                   </td>
                 </tr>
@@ -166,9 +166,9 @@ export function BreakdownPanel({ country, result, t }: BreakdownPanelProps) {
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-xs font-medium text-slate-500">
                 <tr>
-                  <th className="text-left px-5 py-2.5">{t.breakdown.bracketRange}</th>
-                  <th className="text-right px-3 py-2.5">{t.breakdown.rateCol}</th>
-                  <th className="text-right px-5 py-2.5">{t.breakdown.taxCol}</th>
+                  <th className="text-start px-5 py-2.5">{t.breakdown.bracketRange}</th>
+                  <th className="text-end px-3 py-2.5">{t.breakdown.rateCol}</th>
+                  <th className="text-end px-5 py-2.5">{t.breakdown.taxCol}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
@@ -179,10 +179,10 @@ export function BreakdownPanel({ country, result, t }: BreakdownPanelProps) {
                       <td className="px-5 py-2.5 font-sans text-xs text-slate-700 whitespace-nowrap">
                         {b.label}
                       </td>
-                      <td className="px-3 py-2.5 text-right text-xs text-slate-600">
+                      <td className="px-3 py-2.5 text-end text-xs text-slate-600">
                         {formatPercent(b.rate * 100, b.rate * 100 % 1 === 0 ? 0 : 1)}
                       </td>
-                      <td className="px-5 py-2.5 text-right text-xs font-medium text-slate-900 whitespace-nowrap">
+                      <td className="px-5 py-2.5 text-end text-xs font-medium text-slate-900 whitespace-nowrap">
                         {formatMoney(b.taxAmount, result.currency)}
                       </td>
                     </tr>

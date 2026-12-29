@@ -705,17 +705,18 @@ export default function App() {
                     {t.controls.grossAnnualSalary} ({country.currency})
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono text-sm pointer-events-none">
+                    <span className="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono text-sm pointer-events-none">
                       {country.currencySymbol.trim()}
                     </span>
                     <input
                       id="gross-salary-input"
                       type="number"
+                      dir="ltr"
                       min={0}
                       step={salaryStep}
                       value={grossAnnual}
                       onChange={(e) => setGrossAnnual(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-slate-300 bg-white pl-12 pr-3 py-2.5 text-lg font-mono font-semibold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      className="w-full rounded-lg border border-slate-300 bg-white ps-12 pe-3 py-2.5 text-lg font-mono font-semibold tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                   </div>
                   <input
@@ -958,14 +959,14 @@ export default function App() {
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={hubSearch}
                 onChange={(e) => setHubSearch(e.target.value)}
                 placeholder={t.controls.searchPlaceholder}
                 aria-label={t.controls.filterCountriesAria}
-                className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="w-full rounded-lg border border-slate-300 bg-white ps-8 pe-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
             </div>
           </div>
