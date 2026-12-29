@@ -48,7 +48,18 @@ addCluster('/', '1.0', 'weekly');
 addCluster('/compare', '0.9', 'weekly');
 addCluster('/reverse-calculator', '0.9', 'weekly');
 
-// 2. All 25 country hubs across all 6 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
+// 1b. Trust, policy & methodology pages (AdSense & E-E-A-T essentials)
+const TRUST_PAGES = ['/about', '/methodology', '/privacy-policy', '/terms', '/contact'];
+for (const trustPath of TRUST_PAGES) {
+  entries.push({
+    loc: `${ORIGIN}${trustPath}`,
+    priority: trustPath === '/methodology' || trustPath === '/about' ? '0.6' : '0.4',
+    changefreq: 'yearly',
+    alternates: [],
+  });
+}
+
+// 2. All 40 country hubs across all 6 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
 const TOP_SALARIES_PER_COUNTRY = 6;
 for (const [country, salaries] of Object.entries(data.salariesByCountry)) {
   addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly');
@@ -132,12 +143,19 @@ const xml = [
     const altXml = u.alternates
       .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`)
       .join('\n');
-    return `  <url>
+    return altXml
+      ? `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${TODAY}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
 ${altXml}
+  </url>`
+      : `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
   </url>`;
   }),
   '</urlset>',

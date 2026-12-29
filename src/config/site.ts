@@ -1,0 +1,48 @@
+/**
+ * Centralized site & Google AdSense configuration.
+ * Swap the placeholder publisher ID and slot IDs below before enabling live ads,
+ * and keep public/ads.txt in sync with `adsTxtPublisherId`.
+ */
+export const SITE_CONFIG = {
+  name: 'SalaryAfterTaxGlobal',
+  domain: 'SalaryAfterTaxGlobal.com',
+  canonicalOrigin: 'https://www.salaryaftertaxglobal.com',
+  contactEmail: 'contact@salaryaftertaxglobal.com',
+  defaultTaxYear: 2027,
+  effectiveDateLabel: 'December 2026',
+  countryCount: 40,
+  currencyCount: 30,
+  cityCount: 80,
+  localeCount: 6,
+} as const;
+
+export const ADSENSE_CONFIG = {
+  // Replace with your approved Google AdSense publisher ID (e.g., 'ca-pub-1234567890123456')
+  publisherId: 'ca-pub-0000000000000000',
+  // Must match public/ads.txt (without the 'ca-' prefix)
+  adsTxtPublisherId: 'pub-0000000000000000',
+  // Google seller certification ID (do not change)
+  certificationId: 'f08c47fec0942fa0',
+  // Keep false in development / pre-approval so ad containers stay cleanly collapsed
+  enabled: false,
+  slots: {
+    top: '',
+    mid: '',
+    bottom: '',
+  },
+} as const;
+
+export type TrustPageSlug =
+  | '/about'
+  | '/methodology'
+  | '/privacy-policy'
+  | '/terms'
+  | '/contact';
+
+export const TRUST_PAGE_SLUGS: TrustPageSlug[] = [
+  '/about',
+  '/methodology',
+  '/privacy-policy',
+  '/terms',
+  '/contact',
+];

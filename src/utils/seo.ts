@@ -1,3 +1,4 @@
+import { SITE_CONFIG, TrustPageSlug } from '../config/site';
 import { CANONICAL_ORIGIN, COUNTRY_BY_SLUG, TAX_YEAR } from '../data/countries';
 import {
   buildHreflangCluster,
@@ -29,6 +30,7 @@ export interface PageSeoPayload {
   quickAnswer: string;
   faqs: PageFaqItem[];
   breadcrumbs: { name: string; url: string }[];
+  isTrustPage?: boolean;
 }
 
 function clampMetaDescription(text: string): string {
@@ -277,6 +279,72 @@ export function buildSeoPayload(params: {
   );
 }
 
+export function buildTrustPageSeoPayload(page: TrustPageSlug): PageSeoPayload {
+  const canonicalUrl = `${CANONICAL_ORIGIN}${page}`;
+  const homeUrl = `${CANONICAL_ORIGIN}/`;
+
+  const metaBySlug: Record<
+    TrustPageSlug,
+    { title: string; description: string; h1: string; quickAnswer: string; breadcrumb: string }
+  > = {
+    '/about': {
+      title: `About ${SITE_CONFIG.name} – Mission & Privacy`,
+      description: `Learn how ${SITE_CONFIG.domain} helps job seekers, expats, and remote workers calculate 2027 after-tax pay privately across 40 countries.`,
+      h1: `About ${SITE_CONFIG.domain}`,
+      quickAnswer: `${SITE_CONFIG.domain} is a free, browser-based global take-home pay calculator covering 40 countries, 30 currencies, and 80+ cities with zero login or server-side salary tracking.`,
+      breadcrumb: 'About',
+    },
+    '/methodology': {
+      title: `Tax & PPP Methodology (${TAX_YEAR}) | ${SITE_CONFIG.name}`,
+      description: `See how we model ${TAX_YEAR} progressive tax brackets, social contributions, static USD exchange rates, and city PPP costs across 40 countries.`,
+      h1: `Calculation Methodology (${TAX_YEAR})`,
+      quickAnswer: `All estimates run deterministically in your browser using ${TAX_YEAR} single-filer tax slabs, statutory employee social caps, editable USD FX baselines, and illustrative city living-cost tables.`,
+      breadcrumb: 'Methodology',
+    },
+    '/privacy-policy': {
+      title: `Privacy Policy & Ad Disclosure | ${SITE_CONFIG.name}`,
+      description: `Read our privacy policy covering client-side local salary calculations, cookies, analytics, and Google AdSense third-party ad preferences.`,
+      h1: 'Privacy Policy',
+      quickAnswer: `Entered salary inputs never leave your browser. This policy explains local processing, optional analytics, and how to opt out of personalized Google AdSense advertising.`,
+      breadcrumb: 'Privacy Policy',
+    },
+    '/terms': {
+      title: `Terms of Use & Tax Disclaimer | ${SITE_CONFIG.name}`,
+      description: `Terms of use and ${TAX_YEAR} financial disclaimer for ${SITE_CONFIG.domain}. All figures are estimates—verify filings with a tax advisor.`,
+      h1: 'Terms of Use & Disclaimer',
+      quickAnswer: `Figures shown on ${SITE_CONFIG.domain} are informational ${TAX_YEAR} estimates only and do not constitute tax, legal, or financial advice. Verify official filings locally.`,
+      breadcrumb: 'Terms & Disclaimer',
+    },
+    '/contact': {
+      title: `Contact & Tax Data Updates | ${SITE_CONFIG.name}`,
+      description: `Contact ${SITE_CONFIG.domain} at ${SITE_CONFIG.contactEmail} to report ${TAX_YEAR} tax bracket updates, city cost corrections, or feedback.`,
+      h1: 'Contact Us',
+      quickAnswer: `Reach our team at ${SITE_CONFIG.contactEmail} to flag ${TAX_YEAR} bracket updates, social contribution caps, or city living-cost revisions with an official source link.`,
+      breadcrumb: 'Contact',
+    },
+  };
+
+  const meta = metaBySlug[page];
+  return {
+    locale: DEFAULT_LOCALE,
+    htmlLang: 'en',
+    ogLocale: 'en_US',
+    title: clampTitle(meta.title),
+    description: clampMetaDescription(meta.description),
+    canonicalUrl,
+    basePath: page,
+    hreflangs: [],
+    h1: meta.h1,
+    quickAnswer: meta.quickAnswer,
+    faqs: [],
+    breadcrumbs: [
+      { name: 'Home', url: homeUrl },
+      { name: meta.breadcrumb, url: canonicalUrl },
+    ],
+    isTrustPage: true,
+  };
+}
+
 export function applySeoHead(payload: PageSeoPayload): void {
   if (typeof document === 'undefined') return;
 
@@ -332,46 +400,73 @@ export function applySeoHead(payload: PageSeoPayload): void {
     document.head.appendChild(script);
   }
 
-  const schemaGraph = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'SoftwareApplication',
-        name: `SalaryAfterTaxGlobal (${TAX_YEAR})`,
-        applicationCategory: 'FinanceApplication',
-        operatingSystem: 'All',
-        inLanguage: payload.htmlLang,
-        url: payload.canonicalUrl,
-        description: payload.description,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: payload.breadcrumbs.map((b, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: b.name,
-          item: b.url,
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        inLanguage: payload.htmlLang,
-        mainEntity: payload.faqs.map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.answer,
+  const schemaGraph = payload.isTrustPage
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            name: payload.title,
+            url: payload.canonicalUrl,
+            inLanguage: payload.htmlLang,
+            description: payload.description,
+            isPartOf: {
+              '@type': 'WebSite',
+              name: SITE_CONFIG.domain,
+              url: `${CANONICAL_ORIGIN}/`,
+            },
           },
-        })),
-      },
-    ],
-  };
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: payload.breadcrumbs.map((b, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: b.name,
+              item: b.url,
+            })),
+          },
+        ],
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            name: `SalaryAfterTaxGlobal (${TAX_YEAR})`,
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'All',
+            inLanguage: payload.htmlLang,
+            url: payload.canonicalUrl,
+            description: payload.description,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: payload.breadcrumbs.map((b, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: b.name,
+              item: b.url,
+            })),
+          },
+          {
+            '@type': 'FAQPage',
+            inLanguage: payload.htmlLang,
+            mainEntity: payload.faqs.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: f.answer,
+              },
+            })),
+          },
+        ],
+      };
 
   script.textContent = JSON.stringify(schemaGraph);
 }

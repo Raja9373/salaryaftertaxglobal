@@ -223,6 +223,11 @@ export interface TranslationDictionary {
     disclaimer: (year: number) => string;
     offerComparator: string;
     netToGross: string;
+    about: string;
+    methodology: string;
+    privacyPolicy: string;
+    terms: string;
+    contact: string;
     copyright: (year: number) => string;
   };
   seo: {
@@ -549,6 +554,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Independent ${year} tax & living-cost estimator. Calculations run 100% locally in your browser—verify final filings with a qualified tax advisor.`,
       offerComparator: 'Offer Comparator',
       netToGross: 'Net to Gross',
+      about: 'About',
+      methodology: 'Methodology',
+      privacyPolicy: 'Privacy Policy',
+      terms: 'Terms',
+      contact: 'Contact',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {
@@ -844,6 +854,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Estimador independiente de impuestos y costo de vida ${year}. Los cálculos se ejecutan 100% en tu navegador; verifica tu declaración con un asesor fiscal.`,
       offerComparator: 'Comparador de ofertas',
       netToGross: 'Neto a Bruto',
+      about: 'Acerca de',
+      methodology: 'Metodología',
+      privacyPolicy: 'Privacidad',
+      terms: 'Términos',
+      contact: 'Contacto',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {
@@ -1139,6 +1154,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Unabhängiger ${year} Steuer- & Lebenshaltungskostenrechner. Alle Berechnungen laufen 100 % lokal im Browser – bitte Steuerberatung konsultieren.`,
       offerComparator: 'Angebotsvergleich',
       netToGross: 'Netto zu Brutto',
+      about: 'Über uns',
+      methodology: 'Methodik',
+      privacyPolicy: 'Datenschutz',
+      terms: 'Nutzungsbedingungen',
+      contact: 'Kontakt',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {
@@ -1434,6 +1454,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Estimateur indépendant d’impôts et coût de la vie ${year}. Calculs 100 % locaux dans votre navigateur : validez votre déclaration avec un conseiller fiscal.`,
       offerComparator: 'Comparateur d’offres',
       netToGross: 'Net en Brut',
+      about: 'À propos',
+      methodology: 'Méthodologie',
+      privacyPolicy: 'Confidentialité',
+      terms: 'Conditions',
+      contact: 'Contact',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {
@@ -1729,6 +1754,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Estimador independente de impostos e custo de vida ${year}. Cálculos 100% locais no navegador — confirme com um contador ou consultor fiscal.`,
       offerComparator: 'Comparador de ofertas',
       netToGross: 'Líquido para Bruto',
+      about: 'Sobre',
+      methodology: 'Metodologia',
+      privacyPolicy: 'Privacidade',
+      terms: 'Termos',
+      contact: 'Contato',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {
@@ -2024,6 +2054,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `स्वतंत्र ${year} टैक्स व जीवन-यापन खर्च कैलकुलेटर। सभी गणनाएँ 100% आपके ब्राउज़र में होती हैं — अंतिम रिटर्न हेतु टैक्स सलाहकार से पुष्टि करें।`,
       offerComparator: 'ऑफ़र तुलना',
       netToGross: 'नेट से ग्रॉस',
+      about: 'हमारे बारे में',
+      methodology: 'कार्यप्रणाली',
+      privacyPolicy: 'गोपनीयता नीति',
+      terms: 'नियम व शर्तें',
+      contact: 'संपर्क',
       copyright: (year) => `© ${year} SalaryAfterTaxGlobal.com`,
     },
     seo: {

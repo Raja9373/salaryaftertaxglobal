@@ -235,6 +235,36 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.salaryaftertaxglobal.com/reverse-calculator" />
   </url>
   <url>
+    <loc>https://www.salaryaftertaxglobal.com/about</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.salaryaftertaxglobal.com/methodology</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.salaryaftertaxglobal.com/privacy-policy</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.salaryaftertaxglobal.com/terms</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.salaryaftertaxglobal.com/contact</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://www.salaryaftertaxglobal.com/us-salary-after-tax</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>

@@ -6,10 +6,12 @@ import { CalculatorUrlState, CountrySlug } from '../types/tax';
 const VALID_COUNTRIES = new Set<string>(Object.keys(COUNTRY_BY_SLUG));
 const VALID_TABS = new Set(['breakdown', 'ppp', 'reverse', 'compare', 'bonus']);
 
+export type TrustRouteKind = 'about' | 'methodology' | 'privacy-policy' | 'terms' | 'contact';
+
 export interface ParsedRoute {
   locale: LocaleCode;
   basePath: string;
-  kind: 'home' | 'country' | 'salary' | 'compare' | 'reverse';
+  kind: 'home' | 'country' | 'salary' | 'compare' | 'reverse' | TrustRouteKind;
   countrySlug?: CountrySlug;
   regionSlug?: string; // URL slug e.g. 'texas', 'ontario', 'zurich', 'london'
   regionId?: string; // internal regionId e.g. 'tx', 'on', 'zh'
@@ -26,6 +28,11 @@ export function parseRoutePath(pathname: string): ParsedRoute {
   if (clean === '/') return { locale, basePath: '/', kind: 'home' };
   if (clean === '/compare') return { locale, basePath: '/compare', kind: 'compare' };
   if (clean === '/reverse-calculator') return { locale, basePath: '/reverse-calculator', kind: 'reverse' };
+  if (clean === '/about') return { locale, basePath: '/about', kind: 'about' };
+  if (clean === '/methodology') return { locale, basePath: '/methodology', kind: 'methodology' };
+  if (clean === '/privacy-policy') return { locale, basePath: '/privacy-policy', kind: 'privacy-policy' };
+  if (clean === '/terms') return { locale, basePath: '/terms', kind: 'terms' };
+  if (clean === '/contact') return { locale, basePath: '/contact', kind: 'contact' };
 
   // /[country]-salary-after-tax
   const countryHubMatch = clean.match(/^\/([a-z-]+)-salary-after-tax$/i);

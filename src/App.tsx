@@ -11,9 +11,11 @@ import { getCityById, getMonthlyLivingTotal } from './data/pppCities';
 import { CountrySlug, CurrencyCode, WorldRegion } from './types/tax';
 import { calculateTax } from './utils/taxEngine';
 import { formatMoney, formatPercent, formatSalaryLabelForCountry } from './utils/formatters';
-import { buildShareUrl, parseRoutePath, readUrlQueryParams } from './utils/urlState';
-import { applySeoHead, buildSeoPayload } from './utils/seo';
+import { buildShareUrl, ParsedRoute, parseRoutePath, readUrlQueryParams, TrustRouteKind } from './utils/urlState';
+import { applySeoHead, buildSeoPayload, buildTrustPageSeoPayload } from './utils/seo';
+import { TrustPageSlug } from './config/site';
 import { AdSlot } from './components/AdSlot';
+import { TrustPage } from './components/TrustPages';
 import { BreakdownPanel } from './components/BreakdownPanel';
 import { PppPanel } from './components/PppPanel';
 import { ReversePanel } from './components/ReversePanel';
@@ -29,6 +31,18 @@ import { LocaleCode, stripLocalePrefix, withLocalePrefix } from './i18n/config';
 import { getTranslations } from './i18n/translations';
 
 type ActiveTab = 'breakdown' | 'ppp' | 'reverse' | 'compare' | 'bonus';
+
+const TRUST_KINDS = new Set<TrustRouteKind>([
+  'about',
+  'methodology',
+  'privacy-policy',
+  'terms',
+  'contact',
+]);
+
+function isTrustRoute(kind: ParsedRoute['kind']): kind is TrustRouteKind {
+  return TRUST_KINDS.has(kind as TrustRouteKind);
+}
 
 function getInitialAppState() {
   const path = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -76,7 +90,7 @@ export default function App() {
   const initial = useMemo(() => getInitialAppState(), []);
 
   const [locale, setLocale] = useState<LocaleCode>(initial.locale);
-  const [routeKind, setRouteKind] = useState<'home' | 'country' | 'salary' | 'compare' | 'reverse'>(initial.routeKind);
+  const [routeKind, setRouteKind] = useState<ParsedRoute['kind']>(initial.routeKind);
   const [countrySlug, setCountrySlug] = useState<CountrySlug>(initial.countrySlug);
   const [regionSlug, setRegionSlug] = useState<string | undefined>(initial.regionSlug);
   const [citySlug, setCitySlug] = useState<string | undefined>(initial.citySlug);
@@ -128,30 +142,33 @@ export default function App() {
     return result.periods.monthly - getMonthlyLivingTotal(selectedCity);
   }, [result.periods.monthly, selectedCity]);
 
-  const seoPayload = useMemo(
-    () =>
-      buildSeoPayload({
-        locale,
-        routeKind,
-        countrySlug,
-        result,
-        regionName: selectedRegion?.name,
-        regionSlug,
-        citySlug,
-        cityName: selectedCity.name,
-        monthlySavingsLocal,
-      }),
-    [locale, routeKind, countrySlug, result, selectedRegion?.name, regionSlug, citySlug, selectedCity.name, monthlySavingsLocal]
-  );
+  const onTrustPage = isTrustRoute(routeKind);
+
+  const seoPayload = useMemo(() => {
+    if (isTrustRoute(routeKind)) {
+      return buildTrustPageSeoPayload(`/${routeKind}` as TrustPageSlug);
+    }
+    return buildSeoPayload({
+      locale,
+      routeKind,
+      countrySlug,
+      result,
+      regionName: selectedRegion?.name,
+      regionSlug,
+      citySlug,
+      cityName: selectedCity.name,
+      monthlySavingsLocal,
+    });
+  }, [locale, routeKind, countrySlug, result, selectedRegion?.name, regionSlug, citySlug, selectedCity.name, monthlySavingsLocal]);
 
   // Sync dynamic <title>, <meta description>, canonical tag, and JSON-LD schema
   useEffect(() => {
     applySeoHead(seoPayload);
   }, [seoPayload]);
 
-  // Keep query params synchronized for instant sharing without login
+  // Keep query params synchronized for instant sharing without login (skip on trust/policy pages)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || onTrustPage) return;
     const url = buildShareUrl(
       {
         country: countrySlug,
@@ -182,6 +199,7 @@ export default function App() {
     activeTab,
     country.hasSocialToggle,
     country.hasRulingToggle,
+    onTrustPage,
   ]);
 
   const navigate = useCallback((rawPath: string) => {
@@ -438,7 +456,15 @@ export default function App() {
               {t.nav.calculator}
             </a>
             <a
-              href="#country-hubs"
+              href={onTrustPage ? `${withLocalePrefix('/', locale)}#country-hubs` : '#country-hubs'}
+              onClick={
+                onTrustPage
+                  ? (e) => {
+                      e.preventDefault();
+                      navigate(withLocalePrefix('/', locale));
+                    }
+                  : undefined
+              }
               className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
               {t.nav.countries}
@@ -489,8 +515,8 @@ export default function App() {
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-        {/* Top Ad Slot (CLS = 0) */}
-        <AdSlot slot="top" />
+        {/* Top Ad Slot (CLS = 0, hidden on trust/policy pages) */}
+        {!onTrustPage && <AdSlot slot="top" />}
 
         {/* Breadcrumbs + Hero Heading + 40-60 word Quick Answer Box */}
         <section className="space-y-4">
@@ -518,19 +544,23 @@ export default function App() {
                 </span>
               );
             })}
-            <span aria-hidden="true" className="mx-1 text-slate-300">·</span>
-            <label className="inline-flex items-center gap-1 text-slate-600">
-              <span>{t.actions.taxYear}:</span>
-              <select
-                aria-label={t.actions.taxYear}
-                value={taxYear}
-                onChange={(e) => setTaxYear(Number(e.target.value))}
-                className="bg-transparent font-mono font-semibold text-slate-900 focus:outline-none cursor-pointer"
-              >
-                <option value={2027}>2027</option>
-                <option value={2026}>2026</option>
-              </select>
-            </label>
+            {!onTrustPage && (
+              <>
+                <span aria-hidden="true" className="mx-1 text-slate-300">·</span>
+                <label className="inline-flex items-center gap-1 text-slate-600">
+                  <span>{t.actions.taxYear}:</span>
+                  <select
+                    aria-label={t.actions.taxYear}
+                    value={taxYear}
+                    onChange={(e) => setTaxYear(Number(e.target.value))}
+                    className="bg-transparent font-mono font-semibold text-slate-900 focus:outline-none cursor-pointer"
+                  >
+                    <option value={2027}>2027</option>
+                    <option value={2026}>2026</option>
+                  </select>
+                </label>
+              </>
+            )}
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -538,24 +568,26 @@ export default function App() {
               {seoPayload.h1}
             </h1>
 
-            <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopySummary}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedSummary ? t.actions.copied : t.actions.copySummary}
-              </button>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                {t.actions.printPdf}
-              </button>
-            </div>
+            {!onTrustPage && (
+              <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedSummary ? t.actions.copied : t.actions.copySummary}
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  {t.actions.printPdf}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 40-60 word Quick Answer Box directly below H1 */}
@@ -566,7 +598,7 @@ export default function App() {
           </div>
 
           {/* Side-by-side India New vs Old Regime mini-table on every /india/... route */}
-          {countrySlug === 'india' && routeKind === 'salary' && (
+          {!onTrustPage && countrySlug === 'india' && routeKind === 'salary' && (
             <IndiaRegimeCompare
               grossAnnual={grossAnnual}
               activeRegime={regimeId || 'new'}
@@ -577,6 +609,14 @@ export default function App() {
           )}
         </section>
 
+        {isTrustRoute(routeKind) ? (
+          <TrustPage
+            page={`/${routeKind}` as TrustPageSlug}
+            onNavigate={navigate}
+            homeHref={withLocalePrefix('/', locale)}
+          />
+        ) : (
+        <>
         {/* Primary Tab Bar */}
         <div className="no-print flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl overflow-x-auto">
           {tabs.map((tab) => (
@@ -1019,38 +1059,97 @@ export default function App() {
 
         {/* Bottom Ad Slot (CLS = 0) */}
         <AdSlot slot="bottom" />
+        </>
+        )}
       </main>
 
       <footer className="no-print border-t border-slate-200 bg-white mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-800">SalaryAfterTaxGlobal.com</p>
-            <p>
-              {t.footer.disclaimer(TAX_YEAR)}
-            </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5 text-xs text-slate-500">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-2xl">
+              <p className="font-semibold text-slate-800">SalaryAfterTaxGlobal.com</p>
+              <p>
+                {t.footer.disclaimer(TAX_YEAR)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0">
+              <a
+                href={withLocalePrefix('/compare', locale)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(withLocalePrefix('/compare', locale));
+                }}
+                className="hover:text-slate-900"
+              >
+                {t.footer.offerComparator}
+              </a>
+              <a
+                href={withLocalePrefix('/reverse-calculator', locale)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(withLocalePrefix('/reverse-calculator', locale));
+                }}
+                className="hover:text-slate-900"
+              >
+                {t.footer.netToGross}
+              </a>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <a
-              href={withLocalePrefix('/compare', locale)}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(withLocalePrefix('/compare', locale));
-              }}
-              className="hover:text-slate-900"
-            >
-              {t.footer.offerComparator}
-            </a>
-            <a
-              href={withLocalePrefix('/reverse-calculator', locale)}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(withLocalePrefix('/reverse-calculator', locale));
-              }}
-              className="hover:text-slate-900"
-            >
-              {t.footer.netToGross}
-            </a>
-            <span>{t.footer.copyright(TAX_YEAR)}</span>
+
+          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <nav aria-label="Trust and policy links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/about');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'about' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                {t.footer.about}
+              </a>
+              <a
+                href="/methodology"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/methodology');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'methodology' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                {t.footer.methodology}
+              </a>
+              <a
+                href="/privacy-policy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/privacy-policy');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'privacy-policy' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                {t.footer.privacyPolicy}
+              </a>
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/terms');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'terms' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                {t.footer.terms}
+              </a>
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/contact');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'contact' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                {t.footer.contact}
+              </a>
+            </nav>
+            <span className="shrink-0">{t.footer.copyright(TAX_YEAR)}</span>
           </div>
         </div>
       </footer>
