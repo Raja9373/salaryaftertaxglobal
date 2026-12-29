@@ -40,6 +40,17 @@
   text-align: start;
 }
 
+[lang="th"] body {
+  font-family: "Noto Sans Thai", var(--font-sans);
+}
+
+[lang="th"] h1,
+[lang="th"] h2,
+[lang="th"] h3,
+[lang="th"] h4 {
+  font-family: "Noto Sans Thai", var(--font-display);
+}
+
 /* Custom accessible range slider styling */
 input[type="range"].fintech-slider {
   -webkit-appearance: none;

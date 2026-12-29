@@ -383,7 +383,7 @@ export function applySeoHead(payload: PageSeoPayload): void {
   }
   canonical.setAttribute('href', payload.canonicalUrl);
 
-  // Complete 18-locale hreflang cluster + x-default
+  // Complete 24-locale hreflang cluster + x-default
   document.querySelectorAll('link[rel="alternate"][data-satg-hreflang="1"]').forEach((el) => el.remove());
   for (const entry of payload.hreflangs) {
     const link = document.createElement('link');

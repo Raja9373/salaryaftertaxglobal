@@ -16,7 +16,13 @@ export type LocaleCode =
   | 'nb'
   | 'da'
   | 'fi'
-  | 'cs';
+  | 'cs'
+  | 'id'
+  | 'ms'
+  | 'th'
+  | 'vi'
+  | 'ro'
+  | 'hu';
 
 export interface LocaleDefinition {
   code: LocaleCode;
@@ -250,6 +256,78 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
     flag: '🇨🇿',
     prefix: '/cs',
     numberLocale: 'cs-CZ',
+  },
+  {
+    code: 'id',
+    htmlLang: 'id',
+    dir: 'ltr',
+    ogLocale: 'id_ID',
+    nativeName: 'Bahasa Indonesia',
+    englishName: 'Indonesian',
+    shortCode: 'ID',
+    flag: '🇮🇩',
+    prefix: '/id',
+    numberLocale: 'id-ID',
+  },
+  {
+    code: 'ms',
+    htmlLang: 'ms',
+    dir: 'ltr',
+    ogLocale: 'ms_MY',
+    nativeName: 'Bahasa Melayu',
+    englishName: 'Malay',
+    shortCode: 'MS',
+    flag: '🇲🇾',
+    prefix: '/ms',
+    numberLocale: 'ms-MY',
+  },
+  {
+    code: 'th',
+    htmlLang: 'th',
+    dir: 'ltr',
+    ogLocale: 'th_TH',
+    nativeName: 'ไทย',
+    englishName: 'Thai',
+    shortCode: 'TH',
+    flag: '🇹🇭',
+    prefix: '/th',
+    numberLocale: 'th-TH-u-nu-latn',
+  },
+  {
+    code: 'vi',
+    htmlLang: 'vi',
+    dir: 'ltr',
+    ogLocale: 'vi_VN',
+    nativeName: 'Tiếng Việt',
+    englishName: 'Vietnamese',
+    shortCode: 'VI',
+    flag: '🇻🇳',
+    prefix: '/vi',
+    numberLocale: 'vi-VN',
+  },
+  {
+    code: 'ro',
+    htmlLang: 'ro',
+    dir: 'ltr',
+    ogLocale: 'ro_RO',
+    nativeName: 'Română',
+    englishName: 'Romanian',
+    shortCode: 'RO',
+    flag: '🇷🇴',
+    prefix: '/ro',
+    numberLocale: 'ro-RO',
+  },
+  {
+    code: 'hu',
+    htmlLang: 'hu',
+    dir: 'ltr',
+    ogLocale: 'hu_HU',
+    nativeName: 'Magyar',
+    englishName: 'Hungarian',
+    shortCode: 'HU',
+    flag: '🇭🇺',
+    prefix: '/hu',
+    numberLocale: 'hu-HU',
   },
 ];
 

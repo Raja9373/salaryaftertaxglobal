@@ -7,7 +7,8 @@ const TODAY = new Date().toISOString().split('T')[0];
 const WAVE_1_LOCALES = ['en', 'es', 'de', 'fr', 'pt', 'hi'];
 const WAVE_2_LOCALES = ['it', 'nl', 'ja', 'ko', 'pl', 'tr'];
 const WAVE_3_LOCALES = ['ar', 'sv', 'nb', 'da', 'fi', 'cs'];
-const ALL_LOCALES = [...WAVE_1_LOCALES, ...WAVE_2_LOCALES, ...WAVE_3_LOCALES];
+const WAVE_4_LOCALES = ['id', 'ms', 'th', 'vi', 'ro', 'hu'];
+const ALL_LOCALES = [...WAVE_1_LOCALES, ...WAVE_2_LOCALES, ...WAVE_3_LOCALES, ...WAVE_4_LOCALES];
 const NON_DEFAULT_LOCALES = ALL_LOCALES.filter((l) => l !== 'en');
 
 const DATA_PATH = path.resolve(process.cwd(), 'src', 'data', 'programmaticSalaries.json');
@@ -33,7 +34,7 @@ function buildAlternates(basePath) {
 
 const entries = [];
 
-// Helper to register a route across a locale subset with full 18-locale hreflang alternates
+// Helper to register a route across a locale subset with full 24-locale hreflang alternates
 function addCluster(basePath, priority, changefreq, locales = WAVE_1_LOCALES) {
   const alternates = buildAlternates(basePath);
   for (const loc of locales) {
@@ -46,7 +47,7 @@ function addCluster(basePath, priority, changefreq, locales = WAVE_1_LOCALES) {
   }
 }
 
-// 1. Core global pages across all 18 locales (Wave 1 + Wave 2 + Wave 3)
+// 1. Core global pages across all 24 locales (Waves 1-4)
 addCluster('/', '1.0', 'weekly', ALL_LOCALES);
 addCluster('/compare', '0.9', 'weekly', ALL_LOCALES);
 addCluster('/reverse-calculator', '0.9', 'weekly', ALL_LOCALES);
@@ -62,7 +63,7 @@ for (const trustPath of TRUST_PAGES) {
   });
 }
 
-// 2. All 40 country hubs across all 18 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
+// 2. All 40 country hubs across all 24 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
 const TOP_SALARIES_PER_COUNTRY = 6;
 for (const [country, salaries] of Object.entries(data.salariesByCountry)) {
   addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly', ALL_LOCALES);
