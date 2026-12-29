@@ -5,7 +5,9 @@ const ORIGIN = 'https://www.salaryaftertaxglobal.com';
 const TODAY = new Date().toISOString().split('T')[0];
 
 const WAVE_1_LOCALES = ['en', 'es', 'de', 'fr', 'pt', 'hi'];
-const NON_DEFAULT_LOCALES = WAVE_1_LOCALES.filter((l) => l !== 'en');
+const WAVE_2_LOCALES = ['it', 'nl', 'ja', 'ko', 'pl', 'tr'];
+const ALL_LOCALES = [...WAVE_1_LOCALES, ...WAVE_2_LOCALES];
+const NON_DEFAULT_LOCALES = ALL_LOCALES.filter((l) => l !== 'en');
 
 const DATA_PATH = path.resolve(process.cwd(), 'src', 'data', 'programmaticSalaries.json');
 const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'));
@@ -17,7 +19,7 @@ function localizedPath(basePath, locale) {
 }
 
 function buildAlternates(basePath) {
-  const alts = WAVE_1_LOCALES.map((loc) => ({
+  const alts = ALL_LOCALES.map((loc) => ({
     hreflang: loc,
     href: `${ORIGIN}${localizedPath(basePath, loc)}`,
   }));
@@ -30,10 +32,10 @@ function buildAlternates(basePath) {
 
 const entries = [];
 
-// Helper to register a route across all Wave 1 locales with hreflang alternates
-function addCluster(basePath, priority, changefreq) {
+// Helper to register a route across a locale subset with full 12-locale hreflang alternates
+function addCluster(basePath, priority, changefreq, locales = WAVE_1_LOCALES) {
   const alternates = buildAlternates(basePath);
-  for (const loc of WAVE_1_LOCALES) {
+  for (const loc of locales) {
     entries.push({
       loc: `${ORIGIN}${localizedPath(basePath, loc)}`,
       priority: loc === 'en' ? priority : String(Math.max(0.5, Number(priority) - 0.05).toFixed(2)),
@@ -43,10 +45,10 @@ function addCluster(basePath, priority, changefreq) {
   }
 }
 
-// 1. Core global pages across all 6 locales (en + es, de, fr, pt, hi)
-addCluster('/', '1.0', 'weekly');
-addCluster('/compare', '0.9', 'weekly');
-addCluster('/reverse-calculator', '0.9', 'weekly');
+// 1. Core global pages across all 12 locales (Wave 1 + Wave 2)
+addCluster('/', '1.0', 'weekly', ALL_LOCALES);
+addCluster('/compare', '0.9', 'weekly', ALL_LOCALES);
+addCluster('/reverse-calculator', '0.9', 'weekly', ALL_LOCALES);
 
 // 1b. Trust, policy & methodology pages (AdSense & E-E-A-T essentials)
 const TRUST_PAGES = ['/about', '/methodology', '/privacy-policy', '/terms', '/contact'];
@@ -59,10 +61,10 @@ for (const trustPath of TRUST_PAGES) {
   });
 }
 
-// 2. All 40 country hubs across all 6 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
+// 2. All 40 country hubs across all 12 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
 const TOP_SALARIES_PER_COUNTRY = 6;
 for (const [country, salaries] of Object.entries(data.salariesByCountry)) {
-  addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly');
+  addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly', ALL_LOCALES);
 
   // Pick evenly spaced popular salary tiers for localized subdirectories (stays well under 5,000 URLs)
   const topSet = new Set();
@@ -166,5 +168,5 @@ const publicDir = path.resolve(process.cwd(), 'public');
 fs.mkdirSync(publicDir, { recursive: true });
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xml, 'utf-8');
 console.log(
-  `Generated public/sitemap.xml with ${uniqueUrls.length} canonical URLs across ${WAVE_1_LOCALES.length} locales (en + ${NON_DEFAULT_LOCALES.join(', ')}).`
+  `Generated public/sitemap.xml with ${uniqueUrls.length} canonical URLs across ${ALL_LOCALES.length} locales (en + ${NON_DEFAULT_LOCALES.join(', ')}).`
 );

@@ -1,4 +1,16 @@
-export type LocaleCode = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'hi';
+export type LocaleCode =
+  | 'en'
+  | 'es'
+  | 'de'
+  | 'fr'
+  | 'pt'
+  | 'hi'
+  | 'it'
+  | 'nl'
+  | 'ja'
+  | 'ko'
+  | 'pl'
+  | 'tr';
 
 export interface LocaleDefinition {
   code: LocaleCode;
@@ -82,6 +94,72 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
     prefix: '/hi',
     numberLocale: 'hi-IN',
   },
+  {
+    code: 'it',
+    htmlLang: 'it',
+    ogLocale: 'it_IT',
+    nativeName: 'Italiano',
+    englishName: 'Italian',
+    shortCode: 'IT',
+    flag: '🇮🇹',
+    prefix: '/it',
+    numberLocale: 'it-IT',
+  },
+  {
+    code: 'nl',
+    htmlLang: 'nl',
+    ogLocale: 'nl_NL',
+    nativeName: 'Nederlands',
+    englishName: 'Dutch',
+    shortCode: 'NL',
+    flag: '🇳🇱',
+    prefix: '/nl',
+    numberLocale: 'nl-NL',
+  },
+  {
+    code: 'ja',
+    htmlLang: 'ja',
+    ogLocale: 'ja_JP',
+    nativeName: '日本語',
+    englishName: 'Japanese',
+    shortCode: 'JA',
+    flag: '🇯🇵',
+    prefix: '/ja',
+    numberLocale: 'ja-JP',
+  },
+  {
+    code: 'ko',
+    htmlLang: 'ko',
+    ogLocale: 'ko_KR',
+    nativeName: '한국어',
+    englishName: 'Korean',
+    shortCode: 'KO',
+    flag: '🇰🇷',
+    prefix: '/ko',
+    numberLocale: 'ko-KR',
+  },
+  {
+    code: 'pl',
+    htmlLang: 'pl',
+    ogLocale: 'pl_PL',
+    nativeName: 'Polski',
+    englishName: 'Polish',
+    shortCode: 'PL',
+    flag: '🇵🇱',
+    prefix: '/pl',
+    numberLocale: 'pl-PL',
+  },
+  {
+    code: 'tr',
+    htmlLang: 'tr',
+    ogLocale: 'tr_TR',
+    nativeName: 'Türkçe',
+    englishName: 'Turkish',
+    shortCode: 'TR',
+    flag: '🇹🇷',
+    prefix: '/tr',
+    numberLocale: 'tr-TR',
+  },
 ];
 
 export const LOCALE_BY_CODE: Record<LocaleCode, LocaleDefinition> = SUPPORTED_LOCALES.reduce(
@@ -128,7 +206,7 @@ export function extractLocaleFromPath(pathname: string): {
 }
 
 /**
- * Strips any Wave 1 locale subdirectory prefix from a pathname.
+ * Strips any supported locale subdirectory prefix from a pathname.
  */
 export function stripLocalePrefix(pathname: string): string {
   return extractLocaleFromPath(pathname).basePath;

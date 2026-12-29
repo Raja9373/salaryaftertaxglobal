@@ -1,5 +1,7 @@
 import { WorldRegion } from '../types/tax';
 import { LocaleCode } from './config';
+import { WAVE2_EUROPE_TRANSLATIONS } from './wave2Europe';
+import { WAVE2_ASIA_TRANSLATIONS } from './wave2Asia';
 
 export interface TranslationDictionary {
   nav: {
@@ -2118,6 +2120,8 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       ],
     },
   },
+  ...WAVE2_EUROPE_TRANSLATIONS,
+  ...WAVE2_ASIA_TRANSLATIONS,
 };
 
 export function getTranslations(locale: LocaleCode): TranslationDictionary {

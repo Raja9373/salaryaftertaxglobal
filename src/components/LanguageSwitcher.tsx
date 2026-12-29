@@ -62,7 +62,7 @@ export function LanguageSwitcher({
         <div
           role="menu"
           aria-label={ariaLabel}
-          className="absolute right-0 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white shadow-lg py-1.5 z-50"
+          className="absolute right-0 mt-1.5 w-52 max-h-[75vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg py-1.5 z-50"
         >
           {SUPPORTED_LOCALES.map((loc) => {
             const targetHref = withLocalePrefix(basePath, loc.code);
