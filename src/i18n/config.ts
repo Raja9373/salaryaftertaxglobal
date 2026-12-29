@@ -22,7 +22,13 @@ export type LocaleCode =
   | 'th'
   | 'vi'
   | 'ro'
-  | 'hu';
+  | 'hu'
+  | 'zh'
+  | 'bn'
+  | 'ur'
+  | 'tl'
+  | 'el'
+  | 'uk';
 
 export interface LocaleDefinition {
   code: LocaleCode;
@@ -328,6 +334,78 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
     flag: '🇭🇺',
     prefix: '/hu',
     numberLocale: 'hu-HU',
+  },
+  {
+    code: 'zh',
+    htmlLang: 'zh-Hans',
+    dir: 'ltr',
+    ogLocale: 'zh_CN',
+    nativeName: '简体中文',
+    englishName: 'Simplified Chinese',
+    shortCode: 'ZH',
+    flag: '🇨🇳',
+    prefix: '/zh',
+    numberLocale: 'zh-CN',
+  },
+  {
+    code: 'bn',
+    htmlLang: 'bn',
+    dir: 'ltr',
+    ogLocale: 'bn_BD',
+    nativeName: 'বাংলা',
+    englishName: 'Bengali',
+    shortCode: 'BN',
+    flag: '🇧🇩',
+    prefix: '/bn',
+    numberLocale: 'bn-BD-u-nu-latn',
+  },
+  {
+    code: 'ur',
+    htmlLang: 'ur',
+    dir: 'rtl',
+    ogLocale: 'ur_PK',
+    nativeName: 'اردو',
+    englishName: 'Urdu',
+    shortCode: 'UR',
+    flag: '🇵🇰',
+    prefix: '/ur',
+    numberLocale: 'ur-PK-u-nu-latn',
+  },
+  {
+    code: 'tl',
+    htmlLang: 'tl',
+    dir: 'ltr',
+    ogLocale: 'tl_PH',
+    nativeName: 'Filipino',
+    englishName: 'Tagalog / Filipino',
+    shortCode: 'TL',
+    flag: '🇵🇭',
+    prefix: '/tl',
+    numberLocale: 'en-PH',
+  },
+  {
+    code: 'el',
+    htmlLang: 'el',
+    dir: 'ltr',
+    ogLocale: 'el_GR',
+    nativeName: 'Ελληνικά',
+    englishName: 'Greek',
+    shortCode: 'EL',
+    flag: '🇬🇷',
+    prefix: '/el',
+    numberLocale: 'el-GR',
+  },
+  {
+    code: 'uk',
+    htmlLang: 'uk',
+    dir: 'ltr',
+    ogLocale: 'uk_UA',
+    nativeName: 'Українська',
+    englishName: 'Ukrainian',
+    shortCode: 'UK',
+    flag: '🇺🇦',
+    prefix: '/uk',
+    numberLocale: 'uk-UA',
   },
 ];
 

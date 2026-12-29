@@ -51,6 +51,40 @@
   font-family: "Noto Sans Thai", var(--font-display);
 }
 
+[lang="zh-Hans"] body {
+  font-family: "Noto Sans SC", var(--font-sans);
+}
+
+[lang="zh-Hans"] h1,
+[lang="zh-Hans"] h2,
+[lang="zh-Hans"] h3,
+[lang="zh-Hans"] h4 {
+  font-family: "Noto Sans SC", var(--font-display);
+}
+
+[lang="bn"] body {
+  font-family: "Noto Sans Bengali", var(--font-sans);
+}
+
+[lang="bn"] h1,
+[lang="bn"] h2,
+[lang="bn"] h3,
+[lang="bn"] h4 {
+  font-family: "Noto Sans Bengali", var(--font-display);
+}
+
+[lang="ur"] body {
+  font-family: "Noto Sans Arabic", "Noto Nastaliq Urdu", var(--font-sans);
+}
+
+[lang="ur"] h1,
+[lang="ur"] h2,
+[lang="ur"] h3,
+[lang="ur"] h4 {
+  font-family: "Noto Nastaliq Urdu", "Noto Sans Arabic", var(--font-display);
+  line-height: 1.75;
+}
+
 /* Custom accessible range slider styling */
 input[type="range"].fintech-slider {
   -webkit-appearance: none;
