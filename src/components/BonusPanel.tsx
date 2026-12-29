@@ -33,14 +33,22 @@ export function BonusPanel({ country, baseInput, baseResult, t }: BonusPanelProp
 
   const maxBonusSlider = Math.max(10000, Math.round(baseInput.grossAnnual * 0.5));
   const bonusStep =
-    country.currency === 'KRW'
+    country.currency === 'VND'
+      ? 5000000
+      : country.currency === 'KRW'
       ? 1000000
-      : country.currency === 'JPY'
+      : country.currency === 'HUF' || country.currency === 'JPY'
       ? 100000
       : country.currency === 'INR'
       ? 25000
+      : country.currency === 'CZK' || country.currency === 'TWD' || country.currency === 'THB' || country.currency === 'MXN' || country.currency === 'ZAR' || country.currency === 'TRY'
+      ? 10000
       : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD'
       ? 5000
+      : country.currency === 'ILS' || country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR'
+      ? 2000
+      : country.currency === 'BRL' || country.currency === 'MYR' || country.currency === 'PLN'
+      ? 1000
       : 500;
 
   return (

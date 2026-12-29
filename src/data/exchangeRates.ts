@@ -24,6 +24,17 @@ export const DEFAULT_EXCHANGE_RATES_USD: Record<CurrencyCode, number> = {
   QAR: 3.64,
   SAR: 3.75,
   PLN: 3.96,
+  CZK: 23.2,
+  HUF: 375,
+  ILS: 3.68,
+  TWD: 32.1,
+  MYR: 4.45,
+  THB: 34.5,
+  VND: 25400,
+  MXN: 19.8,
+  BRL: 5.75,
+  ZAR: 18.2,
+  TRY: 36.2,
 };
 
 export const CURRENCY_NAMES: Record<CurrencyCode, string> = {
@@ -46,6 +57,17 @@ export const CURRENCY_NAMES: Record<CurrencyCode, string> = {
   QAR: 'Qatari Riyal',
   SAR: 'Saudi Riyal',
   PLN: 'Polish Zloty',
+  CZK: 'Czech Koruna',
+  HUF: 'Hungarian Forint',
+  ILS: 'Israeli New Shekel',
+  TWD: 'New Taiwan Dollar',
+  MYR: 'Malaysian Ringgit',
+  THB: 'Thai Baht',
+  VND: 'Vietnamese Dong',
+  MXN: 'Mexican Peso',
+  BRL: 'Brazilian Real',
+  ZAR: 'South African Rand',
+  TRY: 'Turkish Lira',
 };
 
 export const ALL_CURRENCIES: CurrencyCode[] = [
@@ -68,6 +90,17 @@ export const ALL_CURRENCIES: CurrencyCode[] = [
   'QAR',
   'SAR',
   'PLN',
+  'CZK',
+  'HUF',
+  'ILS',
+  'TWD',
+  'MYR',
+  'THB',
+  'VND',
+  'MXN',
+  'BRL',
+  'ZAR',
+  'TRY',
 ];
 
 export function convertCurrency(

@@ -37,29 +37,43 @@ export function ReversePanel({
   );
 
   const presets =
-    country.currency === 'INR'
+    country.currency === 'VND'
+      ? [15000000, 25000000, 40000000, 60000000, 80000000]
+      : country.currency === 'INR'
       ? [75000, 120000, 150000, 200000, 300000]
       : country.currency === 'JPY'
       ? [300000, 450000, 600000, 800000, 1000000]
       : country.currency === 'KRW'
       ? [3000000, 4500000, 6000000, 8000000, 10000000]
+      : country.currency === 'HUF'
+      ? [350000, 500000, 700000, 900000, 1200000]
+      : country.currency === 'TWD' || country.currency === 'THB' || country.currency === 'CZK'
+      ? [40000, 60000, 80000, 100000, 150000]
+      : country.currency === 'MXN' || country.currency === 'ZAR' || country.currency === 'TRY'
+      ? [25000, 40000, 60000, 80000, 120000]
       : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD'
       ? [25000, 35000, 45000, 60000, 80000]
-      : country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR'
-      ? [15000, 25000, 35000, 50000]
-      : country.currency === 'PLN'
-      ? [6000, 9000, 12000, 16000, 22000]
+      : country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR' || country.currency === 'ILS'
+      ? [12000, 18000, 25000, 35000, 50000]
+      : country.currency === 'PLN' || country.currency === 'BRL' || country.currency === 'MYR'
+      ? [5000, 8000, 12000, 16000, 22000]
       : [3500, 5000, 7500, 10000, 12500];
 
   const inputStep =
-    country.currency === 'KRW'
+    country.currency === 'VND'
+      ? 1000000
+      : country.currency === 'KRW'
       ? 100000
-      : country.currency === 'JPY'
+      : country.currency === 'HUF' || country.currency === 'JPY'
       ? 10000
       : country.currency === 'INR'
       ? 5000
-      : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD'
+      : country.currency === 'CZK' || country.currency === 'TWD' || country.currency === 'THB' || country.currency === 'MXN' || country.currency === 'ZAR' || country.currency === 'TRY'
+      ? 2000
+      : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD' || country.currency === 'ILS'
       ? 1000
+      : country.currency === 'BRL' || country.currency === 'MYR' || country.currency === 'PLN'
+      ? 500
       : 100;
 
   return (

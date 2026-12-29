@@ -1,0 +1,44 @@
+name: Weekly Sitemap Audit & IndexNow Ping
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/data/**'
+      - 'src/i18n/**'
+      - 'scripts/generate-sitemap.mjs'
+
+jobs:
+  audit-and-ping:
+    name: Build, Audit Sitemap & Ping IndexNow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build (regenerates sitemap)
+        run: npm run build
+
+      - name: Validate sitemap.xml
+        run: npm run validate-sitemap
+
+      - name: Ping IndexNow
+        continue-on-error: true
+        run: npm run indexnow

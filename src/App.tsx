@@ -328,33 +328,47 @@ export default function App() {
   };
 
   const maxSalarySlider =
-    country.currency === 'KRW'
+    country.currency === 'VND'
+      ? 2000000000
+      : country.currency === 'KRW'
       ? 250000000
-      : country.currency === 'JPY'
+      : country.currency === 'HUF' || country.currency === 'JPY'
       ? 25000000
       : country.currency === 'INR'
       ? 10000000
-      : country.currency === 'HKD'
+      : country.currency === 'TWD' || country.currency === 'THB'
+      ? 3600000
+      : country.currency === 'CZK' || country.currency === 'TRY'
+      ? 3000000
+      : country.currency === 'HKD' || country.currency === 'MXN' || country.currency === 'ZAR'
       ? 2500000
       : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK'
       ? 1800000
       : country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR'
       ? 1200000
-      : country.currency === 'PLN'
+      : country.currency === 'ILS'
+      ? 900000
+      : country.currency === 'PLN' || country.currency === 'BRL'
       ? 500000
       : 350000;
 
   const salaryStep =
-    country.currency === 'KRW'
+    country.currency === 'VND'
+      ? 10000000
+      : country.currency === 'KRW'
       ? 1000000
-      : country.currency === 'JPY'
+      : country.currency === 'HUF' || country.currency === 'JPY'
       ? 100000
       : country.currency === 'INR'
       ? 50000
+      : country.currency === 'CZK' || country.currency === 'TWD' || country.currency === 'THB' || country.currency === 'MXN' || country.currency === 'ZAR' || country.currency === 'TRY'
+      ? 20000
       : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD'
       ? 10000
-      : country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR'
+      : country.currency === 'AED' || country.currency === 'QAR' || country.currency === 'SAR' || country.currency === 'ILS'
       ? 5000
+      : country.currency === 'BRL' || country.currency === 'MYR' || country.currency === 'PLN'
+      ? 2000
       : 1000;
 
   const tabs: { id: ActiveTab; label: string }[] = [
@@ -874,7 +888,7 @@ export default function App() {
         {/* Dynamic FAQs matching 1:1 with FAQPage JSON-LD schema */}
         <FaqSection faqs={seoPayload.faqs} countryName={country.name} taxYear={taxYear} t={t} />
 
-        {/* Featured Country Hubs (all 25 countries with region filter & search) */}
+        {/* Featured Country Hubs (all 40 countries with region filter & search) */}
         <section id="country-hubs" aria-labelledby="hubs-heading" className="space-y-4 scroll-mt-20">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="hubs-heading" className="text-lg font-semibold text-slate-900">
@@ -887,7 +901,7 @@ export default function App() {
 
           <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
-              {(['All', 'Americas', 'Europe', 'Asia-Pacific', 'Middle East'] as const).map((region) => (
+              {(['All', 'Americas', 'Europe', 'Asia-Pacific', 'Middle East', 'Africa'] as const).map((region) => (
                 <button
                   key={region}
                   type="button"

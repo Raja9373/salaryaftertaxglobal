@@ -1206,6 +1206,479 @@ function calcPoland(input: TaxCalculationInput): TaxCalculationResult {
   return buildResult('poland', gross, ppk, taxable, pit, 0, zus + health, 0, Math.min(0.45, res.marginalRate + 0.09 + (gross < 260190 ? 0.1 : 0.02)), res.rows, items);
 }
 
+// 26. Austria (2027 est.: Eco-social progressive PIT + ~18.12% SV social insurance capped)
+function calcAustria(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  // Annual Höchstbeitragsgrundlage ceiling estimate (~€90,300 including 14 payments / simplified)
+  const svCap = 90300;
+  const sv = Math.min(gross, svCap) * 0.1812;
+  const taxable = Math.max(0, gross - sv - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 13541, rate: 0, label: 'Tax-Free Allowance (0%)' },
+    { min: 13541, max: 21992, rate: 0.2, label: 'Bracket 2 (20%)' },
+    { min: 21992, max: 36458, rate: 0.3, label: 'Bracket 3 (30%)' },
+    { min: 36458, max: 70365, rate: 0.4, label: 'Bracket 4 (40%)' },
+    { min: 70365, max: 104859, rate: 0.48, label: 'Bracket 5 (48%)' },
+    { min: 104859, max: 1000000, rate: 0.5, label: 'Bracket 6 (50%)' },
+    { min: 1000000, max: null, rate: 0.55, label: 'Top Rate (55%)' },
+  ]);
+
+  const items: TaxLineItem[] = [
+    { label: 'Income Tax (Lohnsteuer)', amount: res.total, category: 'income_tax', note: '2027 est. eco-social progressive scale' },
+    { label: 'Social Insurance (SV)', amount: sv, category: 'social', note: '~18.12% employee share, capped at €90.3k' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Additional Deductions', amount: extraDed, category: 'deduction' });
+
+  const marginal = Math.min(0.62, res.marginalRate + (gross < svCap ? 0.1812 * (1 - res.marginalRate) : 0));
+  return buildResult('austria', gross, extraDed, taxable, res.total, 0, sv, 0, marginal, res.rows, items);
+}
+
+// 27. Belgium (2027 est.: 13.07% ONSS + federal progressive 25%-50% + ~7% municipal tax avg)
+function calcBelgium(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const onss = gross * 0.1307;
+  // Standard flat professional expense deduction (30% capped at ~€5,930)
+  const profExp = Math.min(Math.max(0, gross - onss) * 0.3, 5930);
+  const taxable = Math.max(0, gross - onss - profExp - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 16320, rate: 0.25, label: 'Bracket 1 (25%)' },
+    { min: 16320, max: 28800, rate: 0.4, label: 'Bracket 2 (40%)' },
+    { min: 28800, max: 49840, rate: 0.45, label: 'Bracket 3 (45%)' },
+    { min: 49840, max: null, rate: 0.5, label: 'Top Bracket (50%)' },
+  ]);
+  const taxFreeCredit = 10910 * 0.25;
+  const fedTax = Math.max(0, res.total - taxFreeCredit);
+  const municipalTax = fedTax * 0.07;
+
+  const items: TaxLineItem[] = [
+    { label: 'Federal Income Tax', amount: fedTax, category: 'income_tax', note: 'After €10,910 tax-free allowance' },
+    { label: 'Municipal Tax (~7% avg)', amount: municipalTax, category: 'state_tax', note: 'Surcharge on net federal tax' },
+    { label: 'ONSS Social Security (13.07%)', amount: onss, category: 'social' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Pension / Deductions', amount: extraDed, category: 'deduction' });
+
+  const marginal = Math.min(0.6, 0.1307 + (1 - 0.1307) * res.marginalRate * 1.07);
+  return buildResult('belgium', gross, extraDed, taxable, fedTax, municipalTax, onss, 0, marginal, res.rows, items);
+}
+
+// 28. Finland (2027 est.: National progressive PIT + ~7.5% municipal avg + ~8.65% pension/social)
+function calcFinland(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  // Employee TyEL pension (~7.15%) + unemployment (~0.59%) + health insurance (~0.91% est.)
+  const social = gross * 0.0865;
+  const workExpDed = Math.min(gross, 750);
+  const taxable = Math.max(0, gross - social - workExpDed - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 21200, rate: 0.1264, label: 'Base State Tax (12.64%)' },
+    { min: 21200, max: 31500, rate: 0.19, label: 'Bracket 2 (19%)' },
+    { min: 31500, max: 52100, rate: 0.3025, label: 'Bracket 3 (30.25%)' },
+    { min: 52100, max: 88200, rate: 0.34, label: 'Bracket 4 (34%)' },
+    { min: 88200, max: 150000, rate: 0.4175, label: 'Bracket 5 (41.75%)' },
+    { min: 150000, max: null, rate: 0.4425, label: 'Top Bracket (44.25%)' },
+  ]);
+  const earnedIncomeCredit = Math.min(res.total, 3225);
+  const stateTax = Math.max(0, res.total - earnedIncomeCredit);
+  const municipalTax = Math.max(0, taxable - 6000) * 0.075;
+
+  const items: TaxLineItem[] = [
+    { label: 'National Income Tax', amount: stateTax, category: 'income_tax', note: 'After standard earned-income credit est.' },
+    { label: 'Municipal Tax (~7.5% avg)', amount: municipalTax, category: 'state_tax', note: 'Helsinki / Tampere average baseline' },
+    { label: 'Pension, Health & UI (~8.65%)', amount: social, category: 'social', note: 'TyEL + unemployment + health est.' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Voluntary Deductions', amount: extraDed, category: 'deduction' });
+
+  const marginal = Math.min(0.6, res.marginalRate + 0.075 + 0.0865 * (1 - res.marginalRate - 0.075));
+  return buildResult('finland', gross, extraDed, taxable, stateTax, municipalTax, social, 0, marginal, res.rows, items);
+}
+
+// 29. Luxembourg (2027 est.: Class 1 progressive PIT + 7%/9% solidarity + ~12.45% social & dependency)
+function calcLuxembourg(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const socCap = 158000;
+  const pensionHealth = Math.min(gross, socCap) * 0.1105; // 8% pension + 3.05% health
+  const dependencyAllowance = 7800;
+  const dependency = Math.max(0, gross - dependencyAllowance) * 0.014;
+  const socialTotal = pensionHealth + dependency;
+
+  const stdDed = 1020; // flat employee + special expense minimum est.
+  const taxable = Math.max(0, gross - pensionHealth - stdDed - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 13230, rate: 0, label: 'Tax-Free (0%)' },
+    { min: 13230, max: 20500, rate: 0.1, label: 'Low Band avg (10%)' },
+    { min: 20500, max: 30000, rate: 0.2, label: 'Mid Band 1 (20%)' },
+    { min: 30000, max: 45000, rate: 0.29, label: 'Mid Band 2 (29%)' },
+    { min: 45000, max: 68000, rate: 0.36, label: 'Upper Band (36%)' },
+    { min: 68000, max: 112000, rate: 0.39, label: 'Higher Band (39%)' },
+    { min: 112000, max: 200000, rate: 0.4, label: 'High Band (40%)' },
+    { min: 200000, max: null, rate: 0.42, label: 'Top Band (42%)' },
+  ]);
+  const solidarityRate = taxable > 150000 ? 0.09 : 0.07;
+  const solidarity = res.total * solidarityRate;
+
+  const items: TaxLineItem[] = [
+    { label: 'Income Tax (Class 1 est.)', amount: res.total, category: 'income_tax' },
+    { label: `Solidarity Surcharge (${Math.round(solidarityRate * 100)}%)`, amount: solidarity, category: 'surtax' },
+    { label: 'Pension & Health (11.05%)', amount: pensionHealth, category: 'social', note: 'Capped at statutory ceiling est.' },
+    { label: 'Dependency Insurance (1.4%)', amount: dependency, category: 'social' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Special Deductions', amount: extraDed, category: 'deduction' });
+
+  const marginal = Math.min(0.55, res.marginalRate * (1 + solidarityRate) + 0.014 + (gross < socCap ? 0.1105 * (1 - res.marginalRate) : 0));
+  return buildResult('luxembourg', gross, extraDed, taxable, res.total, 0, socialTotal, solidarity, marginal, res.rows, items);
+}
+
+// 30. Czechia (2027 est.: 15%/23% PIT - CZK 30,840 credit + 11.6% employee social/health)
+function calcCzechia(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const socialCap = 2234736; // ~48x avg wage cap est.
+  const socialIns = Math.min(gross, socialCap) * 0.071; // 6.5% pension + 0.6% sickness
+  const healthIns = gross * 0.045;
+  const totalSocial = socialIns + healthIns;
+
+  const taxable = Math.max(0, gross - extraDed);
+  const higherThreshold = 1676052; // ~36x avg wage
+  const res = applyBrackets(taxable, [
+    { min: 0, max: higherThreshold, rate: 0.15, label: 'Standard Rate (15%)' },
+    { min: higherThreshold, max: null, rate: 0.23, label: 'Higher Rate (23%)' },
+  ]);
+  const credit = 30840;
+  const pit = Math.max(0, res.total - credit);
+
+  const items: TaxLineItem[] = [
+    { label: 'Personal Income Tax (15%/23%)', amount: pit, category: 'income_tax', note: 'After CZK 30,840 annual taxpayer credit' },
+    { label: 'Social Insurance (7.1%)', amount: socialIns, category: 'social', note: 'Pension + sickness insurance' },
+    { label: 'Public Health Insurance (4.5%)', amount: healthIns, category: 'social' },
+  ];
+  if (extraDed > 0) items.push({ label: 'DIP / Pension Savings', amount: extraDed, category: 'deduction' });
+
+  const marginal = res.marginalRate + 0.045 + (gross < socialCap ? 0.071 : 0);
+  return buildResult('czechia', gross, extraDed, taxable, pit, 0, totalSocial, 0, marginal, res.rows, items);
+}
+
+// 31. Hungary (2027 est.: Flat 15% SZJA PIT + flat 18.5% TB Social Security)
+function calcHungary(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const taxable = Math.max(0, gross - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: null, rate: 0.15, label: 'Flat PIT / SZJA (15%)' },
+  ]);
+  const social = gross * 0.185;
+
+  const items: TaxLineItem[] = [
+    { label: 'Personal Income Tax (SZJA 15%)', amount: res.total, category: 'income_tax', note: 'Flat statutory rate' },
+    { label: 'Social Security (TB 18.5%)', amount: social, category: 'social', note: 'Pension, health & labor market' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Voluntary Pension / Credit', amount: extraDed, category: 'deduction' });
+
+  return buildResult('hungary', gross, extraDed, taxable, res.total, 0, social, 0, 0.335, res.rows, items);
+}
+
+// 32. Israel (2027 est.: Progressive 10%-50% PIT - 2.25 credit points + tiered Bituach Leumi & health)
+function calcIsrael(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const taxable = Math.max(0, gross - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 84120, rate: 0.1, label: 'Bracket 1 (10%)' },
+    { min: 84120, max: 120720, rate: 0.14, label: 'Bracket 2 (14%)' },
+    { min: 120720, max: 193800, rate: 0.2, label: 'Bracket 3 (20%)' },
+    { min: 193800, max: 269280, rate: 0.31, label: 'Bracket 4 (31%)' },
+    { min: 269280, max: 560280, rate: 0.35, label: 'Bracket 5 (35%)' },
+    { min: 560280, max: 721560, rate: 0.47, label: 'Bracket 6 (47%)' },
+    { min: 721560, max: null, rate: 0.5, label: 'Top + Surtax (50%)' },
+  ]);
+  // 2.25 standard credit points (~ILS 242/month/point)
+  const creditPoints = 2.25 * 242 * 12;
+  const pit = Math.max(0, res.total - creditPoints);
+
+  // Bituach Leumi (National Insurance) + Health Insurance: 3.5% on first ~90,264, 12% up to ~607,440
+  const blTier1 = Math.min(gross, 90264) * 0.035;
+  const blTier2 = Math.max(0, Math.min(gross, 607440) - 90264) * 0.12;
+  const social = blTier1 + blTier2;
+
+  const items: TaxLineItem[] = [
+    { label: 'Income Tax (Mas Hachnasa)', amount: pit, category: 'income_tax', note: 'After 2.25 resident credit points est.' },
+    { label: 'Bituach Leumi & Health Ins.', amount: social, category: 'social', note: '3.5% lower tier / 12% upper tier capped' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Pension / Study Fund', amount: extraDed, category: 'deduction' });
+
+  const blMarginal = gross <= 90264 ? 0.035 : gross <= 607440 ? 0.12 : 0;
+  return buildResult('israel', gross, extraDed, taxable, pit, 0, social, 0, Math.min(0.6, res.marginalRate + blMarginal), res.rows, items);
+}
+
+// 33. Taiwan (2027 est.: 5%-40% PIT after exemptions + capped labor/health insurance)
+function calcTaiwan(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct, gross * 0.06);
+
+  // Personal exemption NT$97k + standard deduction NT$131k + salary special deduction NT$218k = NT$446k
+  const totalExemptions = 446000;
+  const taxable = Math.max(0, gross - totalExemptions - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 590000, rate: 0.05, label: 'Bracket 1 (5%)' },
+    { min: 590000, max: 1330000, rate: 0.12, label: 'Bracket 2 (12%)' },
+    { min: 1330000, max: 2660000, rate: 0.2, label: 'Bracket 3 (20%)' },
+    { min: 2660000, max: 4980000, rate: 0.3, label: 'Bracket 4 (30%)' },
+    { min: 4980000, max: null, rate: 0.4, label: 'Top Bracket (40%)' },
+  ]);
+
+  // Labor insurance (~2.5% capped around NT$45,800/mo = NT$549,600/yr) + NHI (~1.55% capped)
+  const laborIns = Math.min(gross, 549600) * 0.025;
+  const nhiIns = Math.min(gross, 3756000) * 0.0155;
+  const totalSocial = laborIns + nhiIns;
+
+  const items: TaxLineItem[] = [
+    { label: 'Individual Income Tax', amount: res.total, category: 'income_tax', note: 'After NT$446k personal/standard/salary exemptions' },
+    { label: 'Labor & Health Insurance (NHI)', amount: totalSocial, category: 'social', note: 'Capped statutory employee shares' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Voluntary Pension', amount: extraDed, category: 'deduction' });
+
+  const socMarg = (gross < 549600 ? 0.025 : 0) + (gross < 3756000 ? 0.0155 : 0);
+  return buildResult('taiwan', gross, extraDed, taxable, res.total, 0, totalSocial, 0, res.marginalRate + socMarg, res.rows, items);
+}
+
+// 34. Malaysia (2027 est.: 0%-30% PIT after RM 9,000 relief + optional EPF 11% / SOCSO toggle)
+function calcMalaysia(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+  const includeSoc = input.includeSocialToggle ?? true;
+
+  const epf = includeSoc ? gross * 0.11 : 0;
+  const socsoEis = includeSoc ? Math.min(gross, 72000) * 0.007 : 0; // SOCSO + EIS capped ~RM 6,000/mo
+  const epfTaxRelief = Math.min(epf, 4000);
+  const personalRelief = 9000;
+  const taxable = Math.max(0, gross - personalRelief - epfTaxRelief - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 5000, rate: 0, label: 'Band 1 (0%)' },
+    { min: 5000, max: 20000, rate: 0.01, label: 'Band 2 (1%)' },
+    { min: 20000, max: 35000, rate: 0.03, label: 'Band 3 (3%)' },
+    { min: 35000, max: 50000, rate: 0.06, label: 'Band 4 (6%)' },
+    { min: 50000, max: 70000, rate: 0.11, label: 'Band 5 (11%)' },
+    { min: 70000, max: 100000, rate: 0.19, label: 'Band 6 (19%)' },
+    { min: 100000, max: 400000, rate: 0.25, label: 'Band 7 (25%)' },
+    { min: 400000, max: 600000, rate: 0.26, label: 'Band 8 (26%)' },
+    { min: 600000, max: 2000000, rate: 0.28, label: 'Band 9 (28%)' },
+    { min: 2000000, max: null, rate: 0.3, label: 'Top Band (30%)' },
+  ]);
+  const rebate = taxable <= 35000 ? Math.min(res.total, 400) : 0;
+  const pit = Math.max(0, res.total - rebate);
+
+  const items: TaxLineItem[] = [
+    { label: 'LHDN Income Tax', amount: pit, category: 'income_tax', note: 'After RM 9,000 personal relief' },
+  ];
+  if (includeSoc) {
+    items.push({ label: 'EPF (KWSP) Employee (11%)', amount: epf, category: 'social', note: 'Up to RM 4,000 tax relief applied' });
+    items.push({ label: 'SOCSO & EIS', amount: socsoEis, category: 'social', note: 'Capped statutory monthly wage' });
+  }
+  if (extraDed > 0) items.push({ label: 'Extra Tax Reliefs', amount: extraDed, category: 'deduction' });
+
+  return buildResult('malaysia', gross, extraDed, taxable, pit, 0, epf + socsoEis, 0, res.marginalRate + (includeSoc ? 0.11 : 0), res.rows, items);
+}
+
+// 35. Thailand (2027 est.: 0%-35% PIT after expense/personal allowances + capped SSO)
+function calcThailand(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const expenseDed = Math.min(gross * 0.5, 100000);
+  const personalAllowance = 60000;
+  const sso = Math.min(gross * 0.05, 9000); // 5% capped at THB 750/mo
+  const taxable = Math.max(0, gross - expenseDed - personalAllowance - sso - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 150000, rate: 0, label: 'Exempt Band (0%)' },
+    { min: 150000, max: 300000, rate: 0.05, label: 'Band 2 (5%)' },
+    { min: 300000, max: 500000, rate: 0.1, label: 'Band 3 (10%)' },
+    { min: 500000, max: 750000, rate: 0.15, label: 'Band 4 (15%)' },
+    { min: 750000, max: 1000000, rate: 0.2, label: 'Band 5 (20%)' },
+    { min: 1000000, max: 2000000, rate: 0.25, label: 'Band 6 (25%)' },
+    { min: 2000000, max: 5000000, rate: 0.3, label: 'Band 7 (30%)' },
+    { min: 5000000, max: null, rate: 0.35, label: 'Top Band (35%)' },
+  ]);
+
+  const items: TaxLineItem[] = [
+    { label: 'Personal Income Tax', amount: res.total, category: 'income_tax', note: 'After THB 100k expense + THB 60k personal allowance' },
+    { label: 'Social Security (SSO)', amount: sso, category: 'social', note: '5% capped at THB 750/month' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Provident Fund / RMF / SSF', amount: extraDed, category: 'deduction' });
+
+  return buildResult('thailand', gross, extraDed, taxable, res.total, 0, sso, 0, res.marginalRate, res.rows, items);
+}
+
+// 36. Vietnam (2027 est.: 5%-35% PIT after VND 132M personal deduction + capped 10.5% insurance)
+function calcVietnam(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  // BHXH (8%) + BHYT (1.5%) capped at 20x statutory base (~VND 561.6M/yr); BHTN (1%) capped higher (~VND 1.19B/yr)
+  const bhxhBhytCap = 561600000;
+  const bhtnCap = 1190400000;
+  const social = Math.min(gross, bhxhBhytCap) * 0.095 + Math.min(gross, bhtnCap) * 0.01;
+
+  const personalDeduction = 132000000; // VND 11M/month
+  const taxable = Math.max(0, gross - social - personalDeduction - extraDed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 60000000, rate: 0.05, label: 'Bracket 1 (5%)' },
+    { min: 60000000, max: 120000000, rate: 0.1, label: 'Bracket 2 (10%)' },
+    { min: 120000000, max: 216000000, rate: 0.15, label: 'Bracket 3 (15%)' },
+    { min: 216000000, max: 384000000, rate: 0.2, label: 'Bracket 4 (20%)' },
+    { min: 384000000, max: 624000000, rate: 0.25, label: 'Bracket 5 (25%)' },
+    { min: 624000000, max: 960000000, rate: 0.3, label: 'Bracket 6 (30%)' },
+    { min: 960000000, max: null, rate: 0.35, label: 'Top Bracket (35%)' },
+  ]);
+
+  const items: TaxLineItem[] = [
+    { label: 'Personal Income Tax (PIT)', amount: res.total, category: 'income_tax', note: 'After VND 132M personal deduction' },
+    { label: 'BHXH / BHYT / BHTN (10.5%)', amount: social, category: 'social', note: 'Mandatory insurance up to statutory caps' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Additional Reliefs', amount: extraDed, category: 'deduction' });
+
+  const socMarg = (gross < bhxhBhytCap ? 0.095 : 0) + (gross < bhtnCap ? 0.01 : 0);
+  return buildResult('vietnam', gross, extraDed, taxable, res.total, 0, social, 0, Math.min(0.42, res.marginalRate + socMarg), res.rows, items);
+}
+
+// 37. Mexico (2027 est.: Annual progressive ISR 1.92%-35% + ~2.75% IMSS estimate)
+function calcMexico(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  const imssCap = 1040000; // ~25 UMA annual est.
+  const imss = Math.min(gross, imssCap) * 0.0275;
+  const taxable = Math.max(0, gross - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 8952, rate: 0.0192, label: 'Bracket 1 (1.92%)' },
+    { min: 8952, max: 75985, rate: 0.064, label: 'Bracket 2 (6.4%)' },
+    { min: 75985, max: 133536, rate: 0.1088, label: 'Bracket 3 (10.88%)' },
+    { min: 133536, max: 155230, rate: 0.16, label: 'Bracket 4 (16%)' },
+    { min: 155230, max: 185853, rate: 0.1792, label: 'Bracket 5 (17.92%)' },
+    { min: 185853, max: 374838, rate: 0.2136, label: 'Bracket 6 (21.36%)' },
+    { min: 374838, max: 590800, rate: 0.2352, label: 'Bracket 7 (23.52%)' },
+    { min: 590800, max: 1127927, rate: 0.3, label: 'Bracket 8 (30%)' },
+    { min: 1127927, max: 1503902, rate: 0.32, label: 'Bracket 9 (32%)' },
+    { min: 1503902, max: 4511707, rate: 0.34, label: 'Bracket 10 (34%)' },
+    { min: 4511707, max: null, rate: 0.35, label: 'Top Bracket (35%)' },
+  ]);
+
+  const items: TaxLineItem[] = [
+    { label: 'ISR Income Tax', amount: res.total, category: 'income_tax', note: 'Annual progressive SAT schedule est.' },
+    { label: 'IMSS Social Security (~2.75%)', amount: imss, category: 'social', note: 'Capped statutory employee contribution' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Personal Deductions', amount: extraDed, category: 'deduction' });
+
+  return buildResult('mexico', gross, extraDed, taxable, res.total, 0, imss, 0, res.marginalRate + (gross < imssCap ? 0.0275 : 0), res.rows, items);
+}
+
+// 38. Brazil (2027 est.: Progressive capped INSS + IRPF 0%-27.5% with simplified deduction option)
+function calcBrazil(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct, gross * 0.12);
+
+  // Progressive annual INSS brackets (approx 12x monthly ceiling ~R$97,888)
+  const inssRes = applyBrackets(gross, [
+    { min: 0, max: 18216, rate: 0.075, label: 'INSS 1' },
+    { min: 18216, max: 33520, rate: 0.09, label: 'INSS 2' },
+    { min: 33520, max: 50280, rate: 0.12, label: 'INSS 3' },
+    { min: 50280, max: 97888, rate: 0.14, label: 'INSS 4' },
+  ]);
+  const inss = inssRes.total;
+
+  // Choose higher of INSS+extraDed vs simplified deduction (~R$6,777.60/yr est.)
+  const deductionUsed = Math.max(inss + extraDed, 6778);
+  const taxable = Math.max(0, gross - deductionUsed);
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 27110, rate: 0, label: 'Exempt Band (0%)' },
+    { min: 27110, max: 33920, rate: 0.075, label: 'Bracket 2 (7.5%)' },
+    { min: 33920, max: 45013, rate: 0.15, label: 'Bracket 3 (15%)' },
+    { min: 45013, max: 55976, rate: 0.225, label: 'Bracket 4 (22.5%)' },
+    { min: 55976, max: null, rate: 0.275, label: 'Top Bracket (27.5%)' },
+  ]);
+
+  const items: TaxLineItem[] = [
+    { label: 'IRPF Income Tax', amount: res.total, category: 'income_tax', note: 'Annualized CLT progressive table est.' },
+    { label: 'INSS Social Security', amount: inss, category: 'social', note: 'Progressive 7.5%–14%, capped at ceiling' },
+  ];
+  if (extraDed > 0) items.push({ label: 'PGBL / Deductions', amount: extraDed, category: 'deduction' });
+
+  const inssMarg = gross < 97888 ? inssRes.marginalRate : 0;
+  return buildResult('brazil', gross, extraDed, taxable, res.total, 0, inss, 0, Math.min(0.42, res.marginalRate + inssMarg * (1 - res.marginalRate)), res.rows, items);
+}
+
+// 39. South Africa (2027 est.: PAYE 18%-45% - R17,235 primary rebate + capped 1% UIF)
+function calcSouthAfrica(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const raDed = clampDeduction(gross, input.preTaxDeductionPct, Math.min(gross * 0.275, 350000));
+  const taxable = Math.max(0, gross - raDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 237100, rate: 0.18, label: 'Bracket 1 (18%)' },
+    { min: 237100, max: 370500, rate: 0.26, label: 'Bracket 2 (26%)' },
+    { min: 370500, max: 512800, rate: 0.31, label: 'Bracket 3 (31%)' },
+    { min: 512800, max: 673000, rate: 0.36, label: 'Bracket 4 (36%)' },
+    { min: 673000, max: 857900, rate: 0.39, label: 'Bracket 5 (39%)' },
+    { min: 857900, max: 1817000, rate: 0.41, label: 'Bracket 6 (41%)' },
+    { min: 1817000, max: null, rate: 0.45, label: 'Top Bracket (45%)' },
+  ]);
+  const primaryRebate = 17235;
+  const pit = Math.max(0, res.total - primaryRebate);
+  const uif = Math.min(gross * 0.01, 2125.44); // R177.12/mo cap
+
+  const items: TaxLineItem[] = [
+    { label: 'PAYE Income Tax', amount: pit, category: 'income_tax', note: 'After R17,235 primary annual rebate' },
+    { label: 'UIF Contribution (1%)', amount: uif, category: 'social', note: 'Capped at R177.12/month (R2,125/yr)' },
+  ];
+  if (raDed > 0) items.push({ label: 'Retirement Annuity (RA)', amount: raDed, category: 'deduction' });
+
+  return buildResult('south-africa', gross, raDed, taxable, pit, 0, uif, 0, res.marginalRate, res.rows, items);
+}
+
+// 40. Turkey (2027 est.: 15%-40% wage PIT + capped 15% SGK/UI + min-wage exemption est.)
+function calcTurkey(input: TaxCalculationInput): TaxCalculationResult {
+  const gross = Math.max(0, input.grossAnnual);
+  const extraDed = clampDeduction(gross, input.preTaxDeductionPct);
+
+  // SGK (14%) + unemployment (1%) capped at statutory annual ceiling (~TRY 2.8M est.)
+  const sgkCap = 2800000;
+  const sgk = Math.min(gross, sgkCap) * 0.15;
+  const taxable = Math.max(0, gross - sgk - extraDed);
+
+  const res = applyBrackets(taxable, [
+    { min: 0, max: 158000, rate: 0.15, label: 'Bracket 1 (15%)' },
+    { min: 158000, max: 330000, rate: 0.2, label: 'Bracket 2 (20%)' },
+    { min: 330000, max: 1200000, rate: 0.27, label: 'Bracket 3 (27%)' },
+    { min: 1200000, max: 4300000, rate: 0.35, label: 'Bracket 4 (35%)' },
+    { min: 4300000, max: null, rate: 0.4, label: 'Top Bracket (40%)' },
+  ]);
+  // Approximate annual minimum-wage income tax exemption
+  const minWageExemption = 45000;
+  const pit = Math.max(0, res.total - minWageExemption);
+
+  const items: TaxLineItem[] = [
+    { label: 'Income Tax (Gelir Vergisi)', amount: pit, category: 'income_tax', note: 'Includes min-wage exemption est.' },
+    { label: 'SGK & Unemployment (15%)', amount: sgk, category: 'social', note: '14% pension/health + 1% UI capped' },
+  ];
+  if (extraDed > 0) items.push({ label: 'Private Pension / Allowance', amount: extraDed, category: 'deduction' });
+
+  const marg = Math.min(0.5, res.marginalRate + (gross < sgkCap ? 0.15 * (1 - res.marginalRate) : 0));
+  return buildResult('turkey', gross, extraDed, taxable, pit, 0, sgk, 0, marg, res.rows, items);
+}
+
 export function calculateTax(input: TaxCalculationInput): TaxCalculationResult {
   switch (input.countrySlug) {
     case 'us':
@@ -1258,6 +1731,36 @@ export function calculateTax(input: TaxCalculationInput): TaxCalculationResult {
       return calcItaly(input);
     case 'poland':
       return calcPoland(input);
+    case 'austria':
+      return calcAustria(input);
+    case 'belgium':
+      return calcBelgium(input);
+    case 'finland':
+      return calcFinland(input);
+    case 'luxembourg':
+      return calcLuxembourg(input);
+    case 'czechia':
+      return calcCzechia(input);
+    case 'hungary':
+      return calcHungary(input);
+    case 'israel':
+      return calcIsrael(input);
+    case 'taiwan':
+      return calcTaiwan(input);
+    case 'malaysia':
+      return calcMalaysia(input);
+    case 'thailand':
+      return calcThailand(input);
+    case 'vietnam':
+      return calcVietnam(input);
+    case 'mexico':
+      return calcMexico(input);
+    case 'brazil':
+      return calcBrazil(input);
+    case 'south-africa':
+      return calcSouthAfrica(input);
+    case 'turkey':
+      return calcTurkey(input);
     default:
       return calcUS(input);
   }
@@ -1281,7 +1784,7 @@ export function solveGrossFromNetMonthly(
   let low = targetAnnual;
   let high = targetAnnual * 2.5 + 50000;
 
-  while (calculateTax({ ...baseInput, grossAnnual: high }).netAnnual < targetAnnual && high < 1e11) {
+  while (calculateTax({ ...baseInput, grossAnnual: high }).netAnnual < targetAnnual && high < 1e12) {
     high *= 1.8;
   }
 

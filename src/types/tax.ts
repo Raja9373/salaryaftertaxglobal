@@ -23,9 +23,24 @@ export type CountrySlug =
   | 'saudi-arabia'
   | 'portugal'
   | 'italy'
-  | 'poland';
+  | 'poland'
+  | 'austria'
+  | 'belgium'
+  | 'finland'
+  | 'luxembourg'
+  | 'czechia'
+  | 'hungary'
+  | 'israel'
+  | 'taiwan'
+  | 'malaysia'
+  | 'thailand'
+  | 'vietnam'
+  | 'mexico'
+  | 'brazil'
+  | 'south-africa'
+  | 'turkey';
 
-export type WorldRegion = 'Americas' | 'Europe' | 'Asia-Pacific' | 'Middle East';
+export type WorldRegion = 'Americas' | 'Europe' | 'Asia-Pacific' | 'Middle East' | 'Africa';
 
 export type CurrencyCode =
   | 'USD'
@@ -46,7 +61,18 @@ export type CurrencyCode =
   | 'HKD'
   | 'QAR'
   | 'SAR'
-  | 'PLN';
+  | 'PLN'
+  | 'CZK'
+  | 'HUF'
+  | 'ILS'
+  | 'TWD'
+  | 'MYR'
+  | 'THB'
+  | 'VND'
+  | 'MXN'
+  | 'BRL'
+  | 'ZAR'
+  | 'TRY';
 
 export interface TaxBracket {
   min: number;

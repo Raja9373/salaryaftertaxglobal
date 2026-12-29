@@ -195,13 +195,19 @@ export function PppPanel({
                 type="number"
                 min={0}
                 step={
-                  country.currency === 'KRW'
+                  country.currency === 'VND'
+                    ? 500000
+                    : country.currency === 'KRW'
                     ? 10000
-                    : country.currency === 'JPY'
+                    : country.currency === 'HUF'
+                    ? 5000
+                    : country.currency === 'JPY' || country.currency === 'TWD' || country.currency === 'THB' || country.currency === 'TRY'
                     ? 1000
-                    : country.currency === 'INR'
+                    : country.currency === 'INR' || country.currency === 'CZK' || country.currency === 'MXN' || country.currency === 'ZAR'
                     ? 500
-                    : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD'
+                    : country.currency === 'BRL'
+                    ? 200
+                    : country.currency === 'SEK' || country.currency === 'NOK' || country.currency === 'DKK' || country.currency === 'HKD' || country.currency === 'ILS' || country.currency === 'MYR' || country.currency === 'PLN'
                     ? 100
                     : 25
                 }

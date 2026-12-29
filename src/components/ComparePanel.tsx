@@ -204,14 +204,22 @@ export function ComparePanel({
             type="number"
             min={0}
             step={
-              cfg.currency === 'KRW'
+              cfg.currency === 'VND'
+                ? 10000000
+                : cfg.currency === 'KRW'
                 ? 1000000
-                : cfg.currency === 'JPY'
+                : cfg.currency === 'HUF' || cfg.currency === 'JPY'
                 ? 100000
                 : cfg.currency === 'INR'
                 ? 50000
+                : cfg.currency === 'CZK' || cfg.currency === 'TWD' || cfg.currency === 'THB' || cfg.currency === 'MXN' || cfg.currency === 'ZAR' || cfg.currency === 'TRY'
+                ? 20000
                 : cfg.currency === 'SEK' || cfg.currency === 'NOK' || cfg.currency === 'DKK' || cfg.currency === 'HKD'
                 ? 10000
+                : cfg.currency === 'ILS' || cfg.currency === 'AED' || cfg.currency === 'QAR' || cfg.currency === 'SAR'
+                ? 5000
+                : cfg.currency === 'BRL' || cfg.currency === 'MYR' || cfg.currency === 'PLN'
+                ? 2000
                 : 1000
             }
             value={offer.grossAnnual}

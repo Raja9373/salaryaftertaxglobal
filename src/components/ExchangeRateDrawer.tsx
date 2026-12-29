@@ -59,7 +59,19 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
                   id={`fx-${code}`}
                   type="number"
                   min={0.01}
-                  step={code === 'INR' || code === 'JPY' || code === 'KRW' ? 1 : code === 'SEK' || code === 'NOK' || code === 'DKK' || code === 'HKD' ? 0.05 : 0.005}
+                  step={
+                    code === 'VND'
+                      ? 100
+                      : code === 'HUF' || code === 'INR' || code === 'JPY' || code === 'KRW'
+                      ? 1
+                      : code === 'CZK' || code === 'THB' || code === 'TWD' || code === 'MXN' || code === 'ZAR' || code === 'TRY'
+                      ? 0.1
+                      : code === 'SEK' || code === 'NOK' || code === 'DKK' || code === 'HKD'
+                      ? 0.05
+                      : code === 'BRL' || code === 'MYR' || code === 'ILS'
+                      ? 0.01
+                      : 0.005
+                  }
                   value={rates[code]}
                   onChange={(e) => {
                     const val = Number(e.target.value);

@@ -393,6 +393,66 @@ export const PPP_CITIES: CityLivingCost[] = [
   // Poland (PLN)
   { id: 'warsaw', countrySlug: 'poland', name: 'Warsaw', rent1BR: 4400, utilitiesInternet: 950, groceries: 1350, transport: 110, pppIndexVsNYC: 38, note: 'Central Europe finance & engineering hub' },
   { id: 'krakow', countrySlug: 'poland', name: 'Krakow', rent1BR: 3650, utilitiesInternet: 880, groceries: 1250, transport: 90, pppIndexVsNYC: 33, note: 'Major R&D and IT services destination' },
+
+  // Austria (EUR)
+  { id: 'vienna', countrySlug: 'austria', name: 'Vienna', rent1BR: 1180, utilitiesInternet: 220, groceries: 370, transport: 31, pppIndexVsNYC: 52, note: 'High quality of life; €365 annual transit pass' },
+  { id: 'graz', countrySlug: 'austria', name: 'Graz', rent1BR: 860, utilitiesInternet: 205, groceries: 345, transport: 60, pppIndexVsNYC: 42, note: 'Lower-rent university & engineering city' },
+
+  // Belgium (EUR)
+  { id: 'brussels', countrySlug: 'belgium', name: 'Brussels', rent1BR: 1250, utilitiesInternet: 210, groceries: 380, transport: 52, pppIndexVsNYC: 54, note: 'EU headquarters & multinational hub' },
+  { id: 'antwerp', countrySlug: 'belgium', name: 'Antwerp', rent1BR: 1050, utilitiesInternet: 195, groceries: 365, transport: 49, pppIndexVsNYC: 48, note: 'Port, logistics, and design center' },
+
+  // Finland (EUR)
+  { id: 'helsinki', countrySlug: 'finland', name: 'Helsinki', rent1BR: 1260, utilitiesInternet: 165, groceries: 390, transport: 71, pppIndexVsNYC: 54, note: 'Nordic tech & gaming capital with reliable transit' },
+  { id: 'tampere', countrySlug: 'finland', name: 'Tampere', rent1BR: 920, utilitiesInternet: 150, groceries: 360, transport: 60, pppIndexVsNYC: 43, note: 'Growing inland tech & university city' },
+
+  // Luxembourg (EUR)
+  { id: 'luxembourg_city', countrySlug: 'luxembourg', name: 'Luxembourg City', rent1BR: 1950, utilitiesInternet: 245, groceries: 450, transport: 0, pppIndexVsNYC: 71, note: 'Free nationwide public transport; high rent baseline' },
+  { id: 'esch_sur_alzette', countrySlug: 'luxembourg', name: 'Esch-sur-Alzette', rent1BR: 1450, utilitiesInternet: 230, groceries: 430, transport: 0, pppIndexVsNYC: 59, note: 'University/Belval hub; free national transit' },
+
+  // Czechia (CZK)
+  { id: 'prague', countrySlug: 'czechia', name: 'Prague', rent1BR: 24500, utilitiesInternet: 5500, groceries: 8200, transport: 550, pppIndexVsNYC: 42, note: 'Central Europe tech hub with low-cost transit' },
+  { id: 'brno', countrySlug: 'czechia', name: 'Brno', rent1BR: 18500, utilitiesInternet: 4900, groceries: 7500, transport: 550, pppIndexVsNYC: 35, note: 'Major software engineering & university hub' },
+
+  // Hungary (HUF)
+  { id: 'budapest', countrySlug: 'hungary', name: 'Budapest', rent1BR: 255000, utilitiesInternet: 62000, groceries: 105000, transport: 9500, pppIndexVsNYC: 34, note: 'Central European capital with strong expat appeal' },
+  { id: 'debrecen', countrySlug: 'hungary', name: 'Debrecen', rent1BR: 175000, utilitiesInternet: 54000, groceries: 95000, transport: 8000, pppIndexVsNYC: 27, note: 'Expanding manufacturing & university hub' },
+
+  // Israel (ILS)
+  { id: 'tel_aviv', countrySlug: 'israel', name: 'Tel Aviv', rent1BR: 6900, utilitiesInternet: 880, groceries: 1850, transport: 230, pppIndexVsNYC: 69, note: 'High-salary startup capital; premium central rents' },
+  { id: 'jerusalem', countrySlug: 'israel', name: 'Jerusalem', rent1BR: 5100, utilitiesInternet: 820, groceries: 1720, transport: 230, pppIndexVsNYC: 56, note: 'Lower rent than Tel Aviv with biotech/public sectors' },
+
+  // Taiwan (TWD)
+  { id: 'taipei', countrySlug: 'taiwan', name: 'Taipei', rent1BR: 24000, utilitiesInternet: 3200, groceries: 10500, transport: 1200, pppIndexVsNYC: 35, note: 'Efficient MRT transit; affordable dining & groceries' },
+  { id: 'hsinchu', countrySlug: 'taiwan', name: 'Hsinchu', rent1BR: 17500, utilitiesInternet: 2900, groceries: 9800, transport: 1000, pppIndexVsNYC: 29, note: 'Semiconductor science park hub south of Taipei' },
+
+  // Malaysia (MYR)
+  { id: 'kuala_lumpur', countrySlug: 'malaysia', name: 'Kuala Lumpur', rent1BR: 2600, utilitiesInternet: 450, groceries: 1100, transport: 200, pppIndexVsNYC: 27, note: 'High-rise condo living with very low everyday costs' },
+  { id: 'penang', countrySlug: 'malaysia', name: 'Penang', rent1BR: 1850, utilitiesInternet: 400, groceries: 980, transport: 180, pppIndexVsNYC: 23, note: 'Island tech/manufacturing hub popular with expats' },
+
+  // Thailand (THB)
+  { id: 'bangkok', countrySlug: 'thailand', name: 'Bangkok', rent1BR: 21000, utilitiesInternet: 3800, groceries: 9500, transport: 1600, pppIndexVsNYC: 28, note: 'Condo along BTS/MRT line; affordable local food' },
+  { id: 'chiang_mai', countrySlug: 'thailand', name: 'Chiang Mai', rent1BR: 11500, utilitiesInternet: 2900, groceries: 7500, transport: 1200, pppIndexVsNYC: 20, note: 'Top remote-worker hub with low monthly rent' },
+
+  // Vietnam (VND)
+  { id: 'ho_chi_minh_city', countrySlug: 'vietnam', name: 'Ho Chi Minh City', rent1BR: 13500000, utilitiesInternet: 2200000, groceries: 5500000, transport: 800000, pppIndexVsNYC: 22, note: 'Fast-growing tech & finance hub; District 1/2/3 avg' },
+  { id: 'hanoi', countrySlug: 'vietnam', name: 'Hanoi', rent1BR: 11000000, utilitiesInternet: 2000000, groceries: 5000000, transport: 750000, pppIndexVsNYC: 20, note: 'Capital city with Tay Ho expat & tech ecosystem' },
+
+  // Mexico (MXN)
+  { id: 'mexico_city', countrySlug: 'mexico', name: 'Mexico City', rent1BR: 19500, utilitiesInternet: 2200, groceries: 5800, transport: 800, pppIndexVsNYC: 32, note: 'Roma/Condesa/Polanco blended remote & local avg' },
+  { id: 'guadalajara', countrySlug: 'mexico', name: 'Guadalajara', rent1BR: 13500, utilitiesInternet: 1950, groceries: 5000, transport: 700, pppIndexVsNYC: 25, note: 'Mexico’s Silicon Valley tech & startup base' },
+
+  // Brazil (BRL)
+  { id: 'sao_paulo', countrySlug: 'brazil', name: 'Sao Paulo', rent1BR: 3900, utilitiesInternet: 680, groceries: 1450, transport: 340, pppIndexVsNYC: 28, note: 'LATAM finance & tech capital; Pinheiros/Itaim avg' },
+  { id: 'rio_de_janeiro', countrySlug: 'brazil', name: 'Rio de Janeiro', rent1BR: 3400, utilitiesInternet: 650, groceries: 1380, transport: 310, pppIndexVsNYC: 26, note: 'Zona Sul coastal living with strong remote appeal' },
+
+  // South Africa (ZAR)
+  { id: 'johannesburg', countrySlug: 'south-africa', name: 'Johannesburg', rent1BR: 10500, utilitiesInternet: 2400, groceries: 4200, transport: 1600, pppIndexVsNYC: 27, note: 'Sandton/Rosebank commercial & finance hub' },
+  { id: 'cape_town', countrySlug: 'south-africa', name: 'Cape Town', rent1BR: 14500, utilitiesInternet: 2500, groceries: 4400, transport: 1500, pppIndexVsNYC: 31, note: 'Scenic coastal tech hub; higher rent than Joburg' },
+
+  // Turkey (TRY)
+  { id: 'istanbul', countrySlug: 'turkey', name: 'Istanbul', rent1BR: 28000, utilitiesInternet: 4500, groceries: 11500, transport: 1400, pppIndexVsNYC: 28, note: 'Major Europe–Asia commercial & startup metropolis' },
+  { id: 'ankara', countrySlug: 'turkey', name: 'Ankara', rent1BR: 19500, utilitiesInternet: 4100, groceries: 10500, transport: 1200, pppIndexVsNYC: 23, note: 'Capital city with lower rent than Istanbul' },
 ];
 
 export function getCitiesByCountry(countrySlug: CountrySlug): CityLivingCost[] {

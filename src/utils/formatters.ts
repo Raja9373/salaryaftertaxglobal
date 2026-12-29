@@ -21,6 +21,17 @@ const LOCALE_BY_CURRENCY: Record<CurrencyCode, string> = {
   QAR: 'en-QA',
   SAR: 'en-SA',
   PLN: 'pl-PL',
+  CZK: 'cs-CZ',
+  HUF: 'hu-HU',
+  ILS: 'he-IL',
+  TWD: 'zh-TW',
+  MYR: 'en-MY',
+  THB: 'th-TH',
+  VND: 'vi-VN',
+  MXN: 'es-MX',
+  BRL: 'pt-BR',
+  ZAR: 'en-ZA',
+  TRY: 'tr-TR',
 };
 
 const COMPACT_CURRENCIES: Partial<Record<CurrencyCode, { prefix: string }>> = {
@@ -31,6 +42,17 @@ const COMPACT_CURRENCIES: Partial<Record<CurrencyCode, { prefix: string }>> = {
   NOK: { prefix: 'NOK ' },
   DKK: { prefix: 'DKK ' },
   PLN: { prefix: 'PLN ' },
+  CZK: { prefix: 'CZK ' },
+  HUF: { prefix: 'HUF ' },
+  ILS: { prefix: '₪' },
+  TWD: { prefix: 'NT$' },
+  MYR: { prefix: 'RM ' },
+  THB: { prefix: '฿' },
+  VND: { prefix: '₫' },
+  MXN: { prefix: 'MX$' },
+  BRL: { prefix: 'R$' },
+  ZAR: { prefix: 'R' },
+  TRY: { prefix: '₺' },
 };
 
 export function formatMoney(
@@ -51,6 +73,10 @@ export function formatMoney(
     const abs = Math.abs(safeAmount);
     const sign = safeAmount < 0 ? '-' : '';
     const prefix = COMPACT_CURRENCIES[currency]!.prefix;
+    if (abs >= 1_000_000_000) {
+      const b = abs / 1_000_000_000;
+      return `${sign}${prefix}${b % 1 === 0 ? b.toFixed(0) : b.toFixed(2)}B`;
+    }
     if (abs >= 1_000_000) {
       const m = abs / 1_000_000;
       return `${sign}${prefix}${m % 1 === 0 ? m.toFixed(0) : m.toFixed(1)}M`;
@@ -106,6 +132,39 @@ export function formatMoney(
   if (currency === 'KRW') {
     return `₩${Math.round(safeAmount).toLocaleString('en-US')}`;
   }
+  if (currency === 'CZK') {
+    return `CZK ${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'HUF') {
+    return `HUF ${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'ILS') {
+    return `₪${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'TWD') {
+    return `NT$${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'MYR') {
+    return `RM ${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'THB') {
+    return `฿${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'VND') {
+    return `₫${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'MXN') {
+    return `MX$${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'BRL') {
+    return `R$${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'ZAR') {
+    return `R${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
+  if (currency === 'TRY') {
+    return `₺${Math.round(safeAmount).toLocaleString('en-US')}`;
+  }
 
   return new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -126,10 +185,20 @@ export function formatSalaryLabelForCountry(countrySlug: CountrySlug, amount: nu
     const lakhs = amount / 100000;
     return `₹${lakhs >= 100 ? (lakhs / 100).toFixed(lakhs % 100 === 0 ? 0 : 1) + ' Cr' : (lakhs % 1 === 0 ? lakhs.toFixed(0) : lakhs.toFixed(1)) + ' LPA'}`;
   }
-  if ((countrySlug === 'japan' || countrySlug === 'south-korea') && amount >= 1_000_000) {
-    return formatMoney(amount, cfg.currency, { compact: true });
-  }
-  if (countrySlug === 'hong-kong' && amount >= 1_000_000) {
+  if (
+    (countrySlug === 'japan' ||
+      countrySlug === 'south-korea' ||
+      countrySlug === 'hong-kong' ||
+      countrySlug === 'vietnam' ||
+      countrySlug === 'hungary' ||
+      countrySlug === 'czechia' ||
+      countrySlug === 'mexico' ||
+      countrySlug === 'thailand' ||
+      countrySlug === 'taiwan' ||
+      countrySlug === 'turkey' ||
+      countrySlug === 'south-africa') &&
+    amount >= 1_000_000
+  ) {
     return formatMoney(amount, cfg.currency, { compact: true });
   }
   return formatMoney(amount, cfg.currency, { decimals: 0 });

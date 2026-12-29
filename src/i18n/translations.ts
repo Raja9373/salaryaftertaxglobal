@@ -362,6 +362,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'Europe',
       'Asia-Pacific': 'Asia-Pacific',
       'Middle East': 'Middle East',
+      Africa: 'Africa',
     },
     periods: {
       annual: 'Annual',
@@ -493,7 +494,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'Exchange Rates (USD = 1.00)',
       customActive: 'Custom overrides active',
-      staticBaseline: 'Static 2027 baseline · 19 currencies',
+      staticBaseline: 'Static 2027 baseline · 30 currencies',
       localOnlyNote: 'All FX overrides stay strictly in your browser with zero external API requests.',
     },
     indiaRegime: {
@@ -556,9 +557,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'Reverse Calculator',
       afterTaxSuffix: 'After Tax',
       inWord: 'in',
-      homeTitle: (y) => `Salary After Tax Calculator ${y} | 25 Countries`,
+      homeTitle: (y) => `Salary After Tax Calculator ${y} | 40 Countries`,
       homeDesc: (y) =>
-        `Calculate exact ${y} take-home pay across 25 countries. Compare job offers, real PPP savings, reverse net-to-gross pay, and bonus taxes free.`,
+        `Calculate exact ${y} take-home pay across 40 countries. Compare job offers, real PPP savings, reverse net-to-gross pay, and bonus taxes free.`,
       homeH1: (y) => `Global Salary After Tax Calculator (${y})`,
       homeQuickAnswer: (v) =>
         `On a ${v.gross} salary in ${v.place} for ${v.year}, your estimated net take-home pay is ${v.netAnnual} per year (${v.netMonthly}/month) after ${v.totalTax} in taxes and social deductions—an effective rate of ${v.eff}. Switch countries, compare offers, or deduct city living costs instantly.`,
@@ -582,10 +583,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Compare two global job offers side by side for ${y}. Evaluate net take-home pay, effective tax rates, living costs, and real monthly PPP savings.`,
       compareH1: (y) => `Global Job Offer Comparator (${y})`,
       compareQuickAnswer: (v) =>
-        `Compare two offers across different currencies and tax regimes side by side. Currently, ${v.gross} in ${v.place} yields ${v.netMonthly}/month net (${v.eff} effective tax), allowing you to benchmark real savings against any second city in our 25-country dataset.`,
+        `Compare two offers across different currencies and tax regimes side by side. Currently, ${v.gross} in ${v.place} yields ${v.netMonthly}/month net (${v.eff} effective tax), allowing you to benchmark real savings against any second city in our 40-country dataset.`,
       reverseTitle: (y) => `Net to Gross Salary Calculator ${y} | Reverse Tax`,
       reverseDesc: (y) =>
-        `Work backward from your desired monthly take-home pay to find the exact ${y} gross annual salary required across 25 countries with zero sign-up.`,
+        `Work backward from your desired monthly take-home pay to find the exact ${y} gross annual salary required across 40 countries with zero sign-up.`,
       reverseH1: (y) => `Reverse Salary Calculator: Net to Gross (${y})`,
       reverseQuickAnswer: (v) =>
         `Enter your target monthly take-home pay to solve for the required gross annual package using exact ${v.year} progressive tax brackets. In ${v.place}, earning ${v.netMonthly}/month net requires approximately ${v.gross} gross per year before optional pension contributions.`,
@@ -655,6 +656,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'Europa',
       'Asia-Pacific': 'Asia-Pacífico',
       'Middle East': 'Oriente Medio',
+      Africa: 'África',
     },
     periods: {
       annual: 'Anual',
@@ -786,7 +788,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'Tipos de cambio (USD = 1.00)',
       customActive: 'Ajustes personalizados activos',
-      staticBaseline: 'Base estática 2027 · 19 divisas',
+      staticBaseline: 'Base estática 2027 · 30 divisas',
       localOnlyNote: 'Todos los tipos personalizados se guardan solo en tu navegador sin APIs externas.',
     },
     indiaRegime: {
@@ -850,9 +852,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'Neto a Bruto',
       afterTaxSuffix: 'tras impuestos',
       inWord: 'en',
-      homeTitle: (y) => `Calculadora de Salario Neto ${y} | 25 Países`,
+      homeTitle: (y) => `Calculadora de Salario Neto ${y} | 40 Países`,
       homeDesc: (y) =>
-        `Calcula tu salario neto exacto en ${y} en 25 países. Compara ofertas, ahorro real PPA, neto a bruto e impuestos sobre bonos gratis y sin registro.`,
+        `Calcula tu salario neto exacto en ${y} en 40 países. Compara ofertas, ahorro real PPA, neto a bruto e impuestos sobre bonos gratis y sin registro.`,
       homeH1: (y) => `Calculadora Global de Salario Neto (${y})`,
       homeQuickAnswer: (v) =>
         `Con un salario bruto de ${v.gross} en ${v.place} para ${v.year}, tu pago neto estimado es de ${v.netAnnual} al año (${v.netMonthly}/mes) tras ${v.totalTax} en impuestos y cotizaciones, una tasa efectiva del ${v.eff}. Cambia de país, compara ofertas o descuenta el costo de vida al instante.`,
@@ -876,10 +878,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Compara dos ofertas laborales globales lado a lado en ${y}. Evalúa salario neto, tasa efectiva, costo de vida y ahorro mensual real ajustado por PPA.`,
       compareH1: (y) => `Comparador Global de Ofertas de Empleo (${y})`,
       compareQuickAnswer: (v) =>
-        `Compara dos ofertas en distintas divisas y regímenes fiscales. Actualmente, ${v.gross} en ${v.place} dejan ${v.netMonthly}/mes netos (tasa efectiva del ${v.eff}), permitiéndote medir el ahorro real frente a cualquier otra ciudad de nuestros 25 países.`,
+        `Compara dos ofertas en distintas divisas y regímenes fiscales. Actualmente, ${v.gross} en ${v.place} dejan ${v.netMonthly}/mes netos (tasa efectiva del ${v.eff}), permitiéndote medir el ahorro real frente a cualquier otra ciudad de nuestros 40 países.`,
       reverseTitle: (y) => `Calculadora Neto a Bruto ${y} | Salario Requerido`,
       reverseDesc: (y) =>
-        `Calcula desde tu ingreso neto mensual deseado el salario bruto anual exacto necesario en ${y} para 25 países, al instante y sin registro.`,
+        `Calcula desde tu ingreso neto mensual deseado el salario bruto anual exacto necesario en ${y} para 40 países, al instante y sin registro.`,
       reverseH1: (y) => `Calculadora Inversa: de Neto a Bruto (${y})`,
       reverseQuickAnswer: (v) =>
         `Introduce tu ingreso neto mensual objetivo para calcular el paquete bruto anual necesario según los tramos progresivos de ${v.year}. En ${v.place}, recibir ${v.netMonthly}/mes netos requiere unos ${v.gross} brutos al año antes de aportes opcionales.`,
@@ -949,6 +951,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'Europa',
       'Asia-Pacific': 'Asien-Pazifik',
       'Middle East': 'Naher Osten',
+      Africa: 'Afrika',
     },
     periods: {
       annual: 'Jährlich',
@@ -1080,7 +1083,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'Wechselkurse (USD = 1,00)',
       customActive: 'Eigene Kurse aktiv',
-      staticBaseline: 'Statische Basis 2027 · 19 Währungen',
+      staticBaseline: 'Statische Basis 2027 · 30 Währungen',
       localOnlyNote: 'Alle Kursanpassungen bleiben ausschließlich lokal in Ihrem Browser.',
     },
     indiaRegime: {
@@ -1144,9 +1147,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'Netto zu Brutto',
       afterTaxSuffix: 'netto',
       inWord: 'in',
-      homeTitle: (y) => `Brutto Netto Rechner ${y} | 25 Länder weltweit`,
+      homeTitle: (y) => `Brutto Netto Rechner ${y} | 40 Länder weltweit`,
       homeDesc: (y) =>
-        `Berechnen Sie Ihr exaktes Nettogehalt ${y} in 25 Ländern. Vergleichen Sie Jobangebote, reale KKP-Ersparnis, Netto-zu-Brutto und Boni kostenlos.`,
+        `Berechnen Sie Ihr exaktes Nettogehalt ${y} in 40 Ländern. Vergleichen Sie Jobangebote, reale KKP-Ersparnis, Netto-zu-Brutto und Boni kostenlos.`,
       homeH1: (y) => `Globaler Brutto-Netto-Rechner (${y})`,
       homeQuickAnswer: (v) =>
         `Bei ${v.gross} Bruttojahresgehalt in ${v.place} (${v.year}) bleiben Ihnen geschätzt ${v.netAnnual} netto pro Jahr (${v.netMonthly}/Monat) nach ${v.totalTax} Steuern und Sozialabgaben – ein effektiver Satz von ${v.eff}. Vergleichen Sie Länder oder ziehen Sie lokale Lebenshaltungskosten direkt ab.`,
@@ -1170,10 +1173,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Vergleichen Sie zwei internationale Jobangebote ${y} direkt. Bewerten Sie Nettogehalt, Steuersatz, Lebenshaltungskosten und reale KKP-Ersparnis.`,
       compareH1: (y) => `Globaler Jobangebote-Vergleich (${y})`,
       compareQuickAnswer: (v) =>
-        `Vergleichen Sie zwei Angebote in verschiedenen Währungen und Steuersystemen. Aktuell ergeben ${v.gross} in ${v.place} ${v.netMonthly}/Monat netto (${v.eff} effektive Steuer), sodass Sie die reale Ersparnis mit jeder Stadt aus 25 Ländern vergleichen können.`,
+        `Vergleichen Sie zwei Angebote in verschiedenen Währungen und Steuersystemen. Aktuell ergeben ${v.gross} in ${v.place} ${v.netMonthly}/Monat netto (${v.eff} effektive Steuer), sodass Sie die reale Ersparnis mit jeder Stadt aus 40 Ländern vergleichen können.`,
       reverseTitle: (y) => `Netto zu Brutto Rechner ${y} | Wunschnetto`,
       reverseDesc: (y) =>
-        `Berechnen Sie rückwärts vom gewünschten Monatsnetto das exakte Bruttojahresgehalt ${y} in 25 Ländern – sofort, lokal und ohne Anmeldung.`,
+        `Berechnen Sie rückwärts vom gewünschten Monatsnetto das exakte Bruttojahresgehalt ${y} in 40 Ländern – sofort, lokal und ohne Anmeldung.`,
       reverseH1: (y) => `Rückwärtsrechner: Netto zu Brutto (${y})`,
       reverseQuickAnswer: (v) =>
         `Geben Sie Ihr gewünschtes Monatsnetto ein, um das notwendige Bruttojahresgehalt mit den Steuertarifen ${v.year} zu berechnen. In ${v.place} erfordert ein Netto von ${v.netMonthly}/Monat rund ${v.gross} Brutto pro Jahr vor freiwilligen Vorsorgebeiträgen.`,
@@ -1243,6 +1246,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'Europe',
       'Asia-Pacific': 'Asie-Pacifique',
       'Middle East': 'Moyen-Orient',
+      Africa: 'Afrique',
     },
     periods: {
       annual: 'Annuel',
@@ -1374,7 +1378,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'Taux de change (USD = 1,00)',
       customActive: 'Taux personnalisés actifs',
-      staticBaseline: 'Base statique 2027 · 19 devises',
+      staticBaseline: 'Base statique 2027 · 30 devises',
       localOnlyNote: 'Toutes les modifications restent locales dans votre navigateur, sans API externe.',
     },
     indiaRegime: {
@@ -1438,9 +1442,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'Net en Brut',
       afterTaxSuffix: 'net',
       inWord: 'en',
-      homeTitle: (y) => `Calculateur Salaire Net ${y} | 25 Pays`,
+      homeTitle: (y) => `Calculateur Salaire Net ${y} | 40 Pays`,
       homeDesc: (y) =>
-        `Calculez votre salaire net exact en ${y} dans 25 pays. Comparez offres, épargne réelle PPA, conversion net-brut et impôts sur primes gratuitement.`,
+        `Calculez votre salaire net exact en ${y} dans 40 pays. Comparez offres, épargne réelle PPA, conversion net-brut et impôts sur primes gratuitement.`,
       homeH1: (y) => `Calculateur Global de Salaire Net (${y})`,
       homeQuickAnswer: (v) =>
         `Avec un salaire brut de ${v.gross} (${v.place}) en ${v.year}, votre net estimé atteint ${v.netAnnual}/an (${v.netMonthly}/mois) après ${v.totalTax} d’impôts et cotisations, soit un taux effectif de ${v.eff}. Comparez des offres ou déduisez votre coût de la vie instantanément.`,
@@ -1464,10 +1468,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Comparez deux offres d’emploi internationales côte à côte en ${y} : salaire net, taux effectif, coût de la vie et épargne mensuelle réelle PPA.`,
       compareH1: (y) => `Comparateur Global d’Offres d’Emploi (${y})`,
       compareQuickAnswer: (v) =>
-        `Comparez deux offres dans des devises et régimes fiscaux différents. Actuellement, ${v.gross} (${v.place}) offrent ${v.netMonthly}/mois nets (taux effectif ${v.eff}) pour mesurer votre épargne réelle face à 25 pays.`,
+        `Comparez deux offres dans des devises et régimes fiscaux différents. Actuellement, ${v.gross} (${v.place}) offrent ${v.netMonthly}/mois nets (taux effectif ${v.eff}) pour mesurer votre épargne réelle face à 40 pays.`,
       reverseTitle: (y) => `Convertisseur Net en Brut ${y} | Salaire Requis`,
       reverseDesc: (y) =>
-        `Partez de votre net mensuel souhaité pour trouver le salaire brut annuel exact requis en ${y} dans 25 pays, instantanément et sans inscription.`,
+        `Partez de votre net mensuel souhaité pour trouver le salaire brut annuel exact requis en ${y} dans 40 pays, instantanément et sans inscription.`,
       reverseH1: (y) => `Calculateur inversé : Net en Brut (${y})`,
       reverseQuickAnswer: (v) =>
         `Saisissez votre net mensuel cible pour calculer le package brut annuel requis selon les tranches ${v.year}. Pour ${v.place}, percevoir ${v.netMonthly}/mois nets demande environ ${v.gross} bruts par an avant épargne optionnelle.`,
@@ -1537,6 +1541,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'Europa',
       'Asia-Pacific': 'Ásia-Pacífico',
       'Middle East': 'Oriente Médio',
+      Africa: 'África',
     },
     periods: {
       annual: 'Anual',
@@ -1668,7 +1673,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'Taxas de câmbio (USD = 1,00)',
       customActive: 'Taxas personalizadas ativas',
-      staticBaseline: 'Base estática 2027 · 19 moedas',
+      staticBaseline: 'Base estática 2027 · 30 moedas',
       localOnlyNote: 'Todas as alterações ficam apenas no seu navegador, sem APIs externas.',
     },
     indiaRegime: {
@@ -1732,9 +1737,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'Líquido para Bruto',
       afterTaxSuffix: 'líquido',
       inWord: 'em',
-      homeTitle: (y) => `Calculadora Salário Líquido ${y} | 25 Países`,
+      homeTitle: (y) => `Calculadora Salário Líquido ${y} | 40 Países`,
       homeDesc: (y) =>
-        `Calcule seu salário líquido exato em ${y} em 25 países. Compare ofertas, poupança real PPC, líquido para bruto e bônus grátis e sem cadastro.`,
+        `Calcule seu salário líquido exato em ${y} em 40 países. Compare ofertas, poupança real PPC, líquido para bruto e bônus grátis e sem cadastro.`,
       homeH1: (y) => `Calculadora Global de Salário Líquido (${y})`,
       homeQuickAnswer: (v) =>
         `Com um salário bruto de ${v.gross} (${v.place}) em ${v.year}, seu ganho líquido estimado é ${v.netAnnual}/ano (${v.netMonthly}/mês) após ${v.totalTax} em impostos e contribuições, uma alíquota efetiva de ${v.eff}. Compare ofertas ou desconte o custo de vida agora.`,
@@ -1758,10 +1763,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `Compare duas ofertas de emprego internacionais lado a lado em ${y}. Avalie líquido, alíquota efetiva, custo de vida e poupança real PPC.`,
       compareH1: (y) => `Comparador Global de Ofertas de Emprego (${y})`,
       compareQuickAnswer: (v) =>
-        `Compare duas ofertas em diferentes moedas e regimes fiscais. Hoje, ${v.gross} (${v.place}) rendem ${v.netMonthly}/mês líquidos (${v.eff} efetiva), permitindo comparar a poupança real entre 25 países.`,
+        `Compare duas ofertas em diferentes moedas e regimes fiscais. Hoje, ${v.gross} (${v.place}) rendem ${v.netMonthly}/mês líquidos (${v.eff} efetiva), permitindo comparar a poupança real entre 40 países.`,
       reverseTitle: (y) => `Líquido para Bruto ${y} | Salário Necessário`,
       reverseDesc: (y) =>
-        `Parta do salário líquido mensal desejado para descobrir o bruto anual exato necessário em ${y} em 25 países, grátis e sem cadastro.`,
+        `Parta do salário líquido mensal desejado para descobrir o bruto anual exato necessário em ${y} em 40 países, grátis e sem cadastro.`,
       reverseH1: (y) => `Calculadora Inversa: Líquido para Bruto (${y})`,
       reverseQuickAnswer: (v) =>
         `Informe seu líquido mensal desejado para descobrir o bruto anual necessário usando as faixas de ${v.year}. Para ${v.place}, receber ${v.netMonthly}/mês líquidos exige cerca de ${v.gross} brutos por ano.`,
@@ -1831,6 +1836,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       Europe: 'यूरोप',
       'Asia-Pacific': 'एशिया-प्रशांत',
       'Middle East': 'मध्य पूर्व',
+      Africa: 'अफ़्रीका',
     },
     periods: {
       annual: 'वार्षिक',
@@ -1962,7 +1968,7 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     fx: {
       heading: 'मुद्रा विनिमय दरें (USD = 1.00)',
       customActive: 'कस्टम दरें सक्रिय',
-      staticBaseline: 'स्थिर 2027 आधार · 19 मुद्राएँ',
+      staticBaseline: 'स्थिर 2027 आधार · 30 मुद्राएँ',
       localOnlyNote: 'सभी बदलाव केवल आपके ब्राउज़र में रहते हैं, कोई बाहरी API कॉल नहीं होती।',
     },
     indiaRegime: {
@@ -2026,9 +2032,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       reverseBreadcrumb: 'नेट से ग्रॉस',
       afterTaxSuffix: 'टैक्स के बाद',
       inWord: 'में',
-      homeTitle: (y) => `ग्लोबल सैलरी टैक्स कैलकुलेटर ${y} | 25 देश`,
+      homeTitle: (y) => `ग्लोबल सैलरी टैक्स कैलकुलेटर ${y} | 40 देश`,
       homeDesc: (y) =>
-        `${y} के लिए 25 देशों में सटीक नेट टेक-होम सैलरी कैलकुलेट करें। जॉब ऑफ़र, वास्तविक PPP बचत, नेट-टू-ग्रॉस और बोनस टैक्स मुफ़्त में तुलना करें।`,
+        `${y} के लिए 40 देशों में सटीक नेट टेक-होम सैलरी कैलकुलेट करें। जॉब ऑफ़र, वास्तविक PPP बचत, नेट-टू-ग्रॉस और बोनस टैक्स मुफ़्त में तुलना करें।`,
       homeH1: (y) => `ग्लोबल सैलरी आफ्टर टैक्स कैलकुलेटर (${y})`,
       homeQuickAnswer: (v) =>
         `${v.year} में ${v.place} के लिए ${v.gross} सैलरी पर आपकी अनुमानित नेट टेक-होम आय ${v.netAnnual}/वर्ष (${v.netMonthly}/माह) है। कुल टैक्स और योगदान ${v.totalTax} हैं (प्रभावी दर ${v.eff})। तुरंत देश बदलें, ऑफ़र तुलना करें या रहने का खर्च घटाएँ।`,
@@ -2052,10 +2058,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         `${y} में दो अंतरराष्ट्रीय जॉब ऑफ़र की सीधी तुलना करें। नेट सैलरी, प्रभावी कर दर, रहने का खर्च और वास्तविक PPP बचत तुरंत जांचें।`,
       compareH1: (y) => `ग्लोबल जॉब ऑफ़र तुलना (${y})`,
       compareQuickAnswer: (v) =>
-        `अलग-अलग मुद्राओं और टैक्स नियमों वाले दो ऑफ़रों की तुलना करें। फिलहाल ${v.place} में ${v.gross} से ${v.netMonthly}/माह नेट (${v.eff} प्रभावी दर) मिलते हैं, जिन्हें आप हमारे 25 देशों की किसी भी सिटी से परख सकते हैं।`,
+        `अलग-अलग मुद्राओं और टैक्स नियमों वाले दो ऑफ़रों की तुलना करें। फिलहाल ${v.place} में ${v.gross} से ${v.netMonthly}/माह नेट (${v.eff} प्रभावी दर) मिलते हैं, जिन्हें आप हमारे 40 देशों की किसी भी सिटी से परख सकते हैं।`,
       reverseTitle: (y) => `नेट से ग्रॉस कैलकुलेटर ${y} | रिवर्स टैक्स`,
       reverseDesc: (y) =>
-        `अपने वांछित मासिक नेट वेतन से ${y} के लिए आवश्यक वार्षिक ग्रॉस सैलरी तुरंत निकालें — 25 देशों में मुफ़्त और बिना लॉगिन।`,
+        `अपने वांछित मासिक नेट वेतन से ${y} के लिए आवश्यक वार्षिक ग्रॉस सैलरी तुरंत निकालें — 40 देशों में मुफ़्त और बिना लॉगिन।`,
       reverseH1: (y) => `रिवर्स सैलरी कैलकुलेटर: नेट से ग्रॉस (${y})`,
       reverseQuickAnswer: (v) =>
         `अपना लक्षित मासिक नेट वेतन डालकर ${v.year} के टैक्स स्लैब के आधार पर आवश्यक ग्रॉस पैकेज जानें। ${v.place} में ${v.netMonthly}/माह नेट के लिए लगभग ${v.gross} वार्षिक ग्रॉस आवश्यक होता है।`,
