@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Link2, Printer, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy, Link2, Printer, Search, X } from 'lucide-react';
 import {
   COUNTRIES,
   COUNTRY_BY_SLUG,
@@ -11,7 +11,7 @@ import { getCityById, getMonthlyLivingTotal } from './data/pppCities';
 import { CountrySlug, CurrencyCode, WorldRegion } from './types/tax';
 import { calculateTax } from './utils/taxEngine';
 import { formatMoney, formatPercent, formatSalaryLabelForCountry } from './utils/formatters';
-import { buildShareUrl, ParsedRoute, parseRoutePath, readUrlQueryParams, TrustRouteKind } from './utils/urlState';
+import { buildShareUrl, extractFxOverrides, ParsedRoute, parseRoutePath, readUrlQueryParams, TrustRouteKind } from './utils/urlState';
 import { applySeoHead, buildSeoPayload, buildTrustPageSeoPayload } from './utils/seo';
 import { TrustPageSlug } from './config/site';
 import { AdSlot } from './components/AdSlot';
@@ -24,6 +24,7 @@ import { BonusPanel } from './components/BonusPanel';
 import { ExchangeRateDrawer } from './components/ExchangeRateDrawer';
 import { FaqSection } from './components/FaqSection';
 import { IndiaRegimeCompare } from './components/IndiaRegimeCompare';
+import { PrintSummaryCard } from './components/PrintSummaryCard';
 import { SalaryLadder } from './components/SalaryLadder';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { getTotalProgrammaticRouteCount } from './data/programmaticSalaries';
@@ -64,6 +65,12 @@ function getInitialAppState() {
     query.soc !== undefined ? query.soc : Boolean(cfg.socialToggleDefault);
   const applyRuling = Boolean(query.ruling);
 
+  const taxYear = query.year ?? TAX_YEAR;
+  const exchangeRates: Record<CurrencyCode, number> = {
+    ...DEFAULT_EXCHANGE_RATES_USD,
+    ...(query.fx || {}),
+  };
+
   let tab: ActiveTab = query.tab || 'breakdown';
   if (route.kind === 'compare') tab = 'compare';
   if (route.kind === 'reverse') tab = 'reverse';
@@ -83,6 +90,8 @@ function getInitialAppState() {
     includeSocial,
     applyRuling,
     tab,
+    taxYear,
+    exchangeRates,
   };
 }
 
@@ -103,14 +112,35 @@ export default function App() {
   const [includeSocial, setIncludeSocial] = useState<boolean>(initial.includeSocial);
   const [applyRuling, setApplyRuling] = useState<boolean>(initial.applyRuling);
   const [activeTab, setActiveTab] = useState<ActiveTab>(initial.tab);
-  const [taxYear, setTaxYear] = useState<number>(TAX_YEAR);
+  const [taxYear, setTaxYear] = useState<number>(initial.taxYear);
   const [exchangeRates, setExchangeRates] = useState<Record<CurrencyCode, number>>(
-    () => ({ ...DEFAULT_EXCHANGE_RATES_USD })
+    () => initial.exchangeRates
   );
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [hubRegionFilter, setHubRegionFilter] = useState<'All' | WorldRegion>('All');
   const [hubSearch, setHubSearch] = useState('');
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const t = useMemo(() => getTranslations(locale), [locale]);
 
@@ -167,6 +197,8 @@ export default function App() {
   }, [seoPayload]);
 
   // Keep query params synchronized for instant sharing without login (skip on trust/policy pages)
+  const fxOverrides = useMemo(() => extractFxOverrides(exchangeRates), [exchangeRates]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || onTrustPage) return;
     const url = buildShareUrl(
@@ -181,6 +213,8 @@ export default function App() {
         soc: country.hasSocialToggle ? includeSocial : undefined,
         ruling: country.hasRulingToggle ? applyRuling : undefined,
         tab: activeTab,
+        year: taxYear,
+        fx: fxOverrides,
       },
       window.location.pathname
     );
@@ -197,6 +231,8 @@ export default function App() {
     includeSocial,
     applyRuling,
     activeTab,
+    taxYear,
+    fxOverrides,
     country.hasSocialToggle,
     country.hasRulingToggle,
     onTrustPage,
@@ -273,6 +309,8 @@ export default function App() {
       setIncludeSocial(next.includeSocial);
       setApplyRuling(next.applyRuling);
       setActiveTab(next.tab);
+      setTaxYear(next.taxYear);
+      setExchangeRates(next.exchangeRates);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -297,6 +335,31 @@ export default function App() {
     }
   };
 
+  const copyTextWithFallback = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below for restricted iframe contexts
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
   const handleCopyShareLink = async () => {
     const url = buildShareUrl({
       country: countrySlug,
@@ -309,15 +372,13 @@ export default function App() {
       soc: country.hasSocialToggle ? includeSocial : undefined,
       ruling: country.hasRulingToggle ? applyRuling : undefined,
       tab: activeTab,
+      year: taxYear,
+      fx: fxOverrides,
     });
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    }
+    await copyTextWithFallback(url);
+    setCopiedLink(true);
+    showToast(t.nav.linkCopied);
+    window.setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const handleCopySummary = async () => {
@@ -331,14 +392,10 @@ export default function App() {
       `${t.summary.estMonthlySavings(selectedCity.name)}: ${formatMoney(monthlySavingsLocal, country.currency)}`,
       `${t.summary.link}: ${window.location.href}`,
     ];
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2200);
-    } catch {
-      setCopiedSummary(true);
-      setTimeout(() => setCopiedSummary(false), 2200);
-    }
+    await copyTextWithFallback(lines.join('\n'));
+    setCopiedSummary(true);
+    showToast(t.actions.copied);
+    window.setTimeout(() => setCopiedSummary(false), 2200);
   };
 
   const handlePrint = () => {
@@ -504,10 +561,11 @@ export default function App() {
             />
             <button
               type="button"
+              aria-label={copiedLink ? t.nav.linkCopied : t.nav.shareLink}
               onClick={handleCopyShareLink}
               className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> : <Link2 className="w-3.5 h-3.5" aria-hidden="true" />}
               <span className="hidden sm:inline">{copiedLink ? t.nav.linkCopied : t.nav.shareLink}</span>
             </button>
           </div>
@@ -515,6 +573,22 @@ export default function App() {
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        {/* Dedicated one-page Print / Save PDF Summary Card (hidden on screen, sole content on print) */}
+        {!onTrustPage && (
+          <PrintSummaryCard
+            country={country}
+            region={selectedRegion}
+            city={selectedCity}
+            result={result}
+            taxYear={taxYear}
+            dir={seoPayload.dir}
+            canonicalUrl={seoPayload.canonicalUrl}
+            exchangeRates={exchangeRates}
+            t={t}
+          />
+        )}
+
+        <div className={onTrustPage ? 'space-y-8' : 'print-screen-only space-y-8'}>
         {/* Top Ad Slot (CLS = 0, hidden on trust/policy pages) */}
         {!onTrustPage && <AdSlot slot="top" />}
 
@@ -572,18 +646,20 @@ export default function App() {
               <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
+                  aria-label={copiedSummary ? t.actions.copied : t.actions.copySummary}
                   onClick={handleCopySummary}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                   {copiedSummary ? t.actions.copied : t.actions.copySummary}
                 </button>
                 <button
                   type="button"
+                  aria-label={t.actions.printPdf}
                   onClick={handlePrint}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" />
+                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                   {t.actions.printPdf}
                 </button>
               </div>
@@ -642,6 +718,7 @@ export default function App() {
               exchangeRates={exchangeRates}
               initialCountryA={countrySlug}
               initialSalaryA={grossAnnual}
+              taxYear={taxYear}
               t={t}
             />
             <ExchangeRateDrawer rates={exchangeRates} onChange={setExchangeRates} t={t} />
@@ -784,6 +861,7 @@ export default function App() {
                 </div>
                 <input
                   id="deduction-slider"
+                  aria-label={country.deductionLabel}
                   type="range"
                   min={0}
                   max={country.deductionMaxPct}
@@ -1062,6 +1140,7 @@ export default function App() {
         <AdSlot slot="bottom" />
         </>
         )}
+        </div>
       </main>
 
       <footer className="no-print border-t border-slate-200 bg-white mt-8">
@@ -1154,6 +1233,26 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Non-blocking localized clipboard toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fixed bottom-5 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 z-50 flex items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg border border-slate-700"
+        >
+          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+          <span className="whitespace-nowrap">{toastMessage}</span>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setToastMessage(null)}
+            className="ms-1 p-0.5 rounded text-slate-400 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

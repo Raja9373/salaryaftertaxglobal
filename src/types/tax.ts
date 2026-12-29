@@ -200,4 +200,6 @@ export interface CalculatorUrlState {
   soc?: boolean;
   ruling?: boolean;
   tab?: 'breakdown' | 'ppp' | 'reverse' | 'compare' | 'bonus';
+  year?: number;
+  fx?: Partial<Record<CurrencyCode, number>>;
 }

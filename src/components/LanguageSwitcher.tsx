@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Globe, Search } from 'lucide-react';
+import { ChevronDown, Globe, Search, X } from 'lucide-react';
 import {
   LOCALE_BY_CODE,
   LocaleCode,
@@ -98,8 +98,21 @@ export function LanguageSwitcher({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`${ariaLabel} (${SUPPORTED_LOCALES.length})...`}
                 aria-label={`${ariaLabel} filter`}
-                className="w-full rounded-lg border border-slate-200 bg-white ps-8 pe-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="w-full rounded-lg border border-slate-200 bg-white ps-8 pe-7 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
 

@@ -1,7 +1,8 @@
-import { COUNTRY_BY_SLUG } from '../data/countries';
+import { COUNTRY_BY_SLUG, TAX_YEAR } from '../data/countries';
+import { DEFAULT_EXCHANGE_RATES_USD } from '../data/exchangeRates';
 import { findCityRoute, findRegionRoute } from '../data/programmaticSalaries';
 import { extractLocaleFromPath, LocaleCode } from '../i18n/config';
-import { CalculatorUrlState, CountrySlug } from '../types/tax';
+import { CalculatorUrlState, CountrySlug, CurrencyCode } from '../types/tax';
 
 const VALID_COUNTRIES = new Set<string>(Object.keys(COUNTRY_BY_SLUG));
 const VALID_TABS = new Set(['breakdown', 'ppp', 'reverse', 'compare', 'bonus']);
@@ -125,7 +126,46 @@ export function readUrlQueryParams(): Partial<CalculatorUrlState> {
   const tab = params.get('tab');
   if (tab && VALID_TABS.has(tab)) out.tab = tab as CalculatorUrlState['tab'];
 
+  const year = Number(params.get('year'));
+  if (year === 2026 || year === 2027) out.year = year;
+
+  const fxRaw = params.get('fx');
+  if (fxRaw) {
+    const parsedFx: Partial<Record<CurrencyCode, number>> = {};
+    for (const pair of fxRaw.split(',')) {
+      const [codeRaw, valRaw] = pair.split(':');
+      const code = (codeRaw || '').trim().toUpperCase() as CurrencyCode;
+      const val = Number(valRaw);
+      if (
+        code &&
+        code !== 'USD' &&
+        code in DEFAULT_EXCHANGE_RATES_USD &&
+        Number.isFinite(val) &&
+        val > 0 &&
+        val < 1_000_000
+      ) {
+        parsedFx[code] = val;
+      }
+    }
+    if (Object.keys(parsedFx).length > 0) out.fx = parsedFx;
+  }
+
   return out;
+}
+
+export function extractFxOverrides(
+  rates: Record<CurrencyCode, number>
+): Partial<Record<CurrencyCode, number>> | undefined {
+  const overrides: Partial<Record<CurrencyCode, number>> = {};
+  for (const key of Object.keys(DEFAULT_EXCHANGE_RATES_USD) as CurrencyCode[]) {
+    if (key === 'USD') continue;
+    const current = rates[key];
+    const baseline = DEFAULT_EXCHANGE_RATES_USD[key];
+    if (Number.isFinite(current) && current > 0 && Math.abs(current - baseline) > 0.0001) {
+      overrides[key] = Number(current.toFixed(4));
+    }
+  }
+  return Object.keys(overrides).length > 0 ? overrides : undefined;
 }
 
 export function buildShareUrl(state: CalculatorUrlState, basePath?: string): string {
@@ -141,6 +181,14 @@ export function buildShareUrl(state: CalculatorUrlState, basePath?: string): str
   if (state.soc !== undefined) params.set('soc', state.soc ? '1' : '0');
   if (state.ruling) params.set('ruling', '1');
   if (state.tab && state.tab !== 'breakdown') params.set('tab', state.tab);
+  if (state.year && state.year !== TAX_YEAR) params.set('year', String(state.year));
+  if (state.fx) {
+    const entries = (Object.entries(state.fx) as [CurrencyCode, number | undefined][])
+      .filter((entry): entry is [CurrencyCode, number] => entry[0] !== 'USD' && typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([code, val]) => `${code}:${Number(val.toFixed(4))}`);
+    if (entries.length > 0) params.set('fx', entries.join(','));
+  }
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.salaryaftertaxglobal.com';
   return `${origin}${path}?${params.toString()}`;

@@ -108,6 +108,7 @@ export function BonusPanel({ country, baseInput, baseResult, t }: BonusPanelProp
             </div>
             <input
               id="hike-slider"
+              aria-label={t.bonus.annualHikeLabel}
               type="range"
               min={0}
               max={60}
@@ -134,6 +135,7 @@ export function BonusPanel({ country, baseInput, baseResult, t }: BonusPanelProp
             </div>
             <input
               id="bonus-slider"
+              aria-label={t.bonus.oneTimeBonusLabel}
               type="range"
               min={0}
               max={maxBonusSlider}

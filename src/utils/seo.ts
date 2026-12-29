@@ -367,10 +367,13 @@ export function applySeoHead(payload: PageSeoPayload): void {
   };
 
   setMeta('meta[name="description"]', 'name', 'description', payload.description);
+  setMeta('meta[property="og:type"]', 'property', 'og:type', 'website');
+  setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_CONFIG.domain);
   setMeta('meta[property="og:title"]', 'property', 'og:title', payload.title);
   setMeta('meta[property="og:description"]', 'property', 'og:description', payload.description);
   setMeta('meta[property="og:url"]', 'property', 'og:url', payload.canonicalUrl);
   setMeta('meta[property="og:locale"]', 'property', 'og:locale', payload.ogLocale);
+  setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
   setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', payload.title);
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', payload.description);
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
-import { COUNTRIES, COUNTRY_BY_SLUG } from '../data/countries';
+import { COUNTRIES, COUNTRY_BY_SLUG, TAX_YEAR } from '../data/countries';
 import { getCitiesByCountry, getCityById, getMonthlyLivingTotal } from '../data/pppCities';
 import { ALL_CURRENCIES, convertCurrency } from '../data/exchangeRates';
 import { TranslationDictionary } from '../i18n/translations';
@@ -20,6 +20,7 @@ interface ComparePanelProps {
   exchangeRates: Record<CurrencyCode, number>;
   initialCountryA?: CountrySlug;
   initialSalaryA?: number;
+  taxYear?: number;
   t: TranslationDictionary;
 }
 
@@ -27,6 +28,7 @@ export function ComparePanel({
   exchangeRates,
   initialCountryA = 'india',
   initialSalaryA = 2500000,
+  taxYear = TAX_YEAR,
   t,
 }: ComparePanelProps) {
   const [displayCurrency, setDisplayCurrency] = useState<CurrencyCode>('USD');
@@ -73,6 +75,7 @@ export function ComparePanel({
       grossAnnual: o.grossAnnual,
       regionId: o.regionId,
       regimeId: o.regimeId,
+      taxYear,
     });
     const livingLocal = getMonthlyLivingTotal(city);
     const savingsLocal = tax.periods.monthly - livingLocal;
@@ -133,6 +136,7 @@ export function ComparePanel({
   };
 
   const renderOfferEditor = (
+    keyPrefix: 'a' | 'b',
     label: string,
     offer: OfferState,
     setter: React.Dispatch<React.SetStateAction<OfferState>>
@@ -149,8 +153,9 @@ export function ComparePanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-600">{t.controls.country}</label>
+            <label htmlFor={`compare-${keyPrefix}-country`} className="text-xs font-medium text-slate-600">{t.controls.country}</label>
             <select
+              id={`compare-${keyPrefix}-country`}
               value={offer.countrySlug}
               onChange={(e) => updateOfferCountry(setter, e.target.value as CountrySlug)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
@@ -164,8 +169,9 @@ export function ComparePanel({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-600">{t.compare.cityCostOfLiving}</label>
+            <label htmlFor={`compare-${keyPrefix}-city`} className="text-xs font-medium text-slate-600">{t.compare.cityCostOfLiving}</label>
             <select
+              id={`compare-${keyPrefix}-city`}
               value={offer.cityId}
               onChange={(e) => setter({ ...offer, cityId: e.target.value })}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
@@ -181,8 +187,9 @@ export function ComparePanel({
 
         {cfg.regions && (
           <div className="space-y-1">
-            <label className="text-xs font-medium text-slate-600">{cfg.regionLabel}</label>
+            <label htmlFor={`compare-${keyPrefix}-region`} className="text-xs font-medium text-slate-600">{cfg.regionLabel}</label>
             <select
+              id={`compare-${keyPrefix}-region`}
               value={offer.regionId || cfg.defaultRegionId}
               onChange={(e) => setter({ ...offer, regionId: e.target.value })}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
@@ -197,11 +204,13 @@ export function ComparePanel({
         )}
 
         <div className="space-y-1">
-          <label className="text-xs font-medium text-slate-600">
+          <label htmlFor={`compare-${keyPrefix}-gross`} className="text-xs font-medium text-slate-600">
             {t.compare.grossAnnualOffer(cfg.currency)}
           </label>
           <input
+            id={`compare-${keyPrefix}-gross`}
             type="number"
+            dir="ltr"
             min={0}
             step={
               cfg.currency === 'VND'
@@ -280,10 +289,11 @@ export function ComparePanel({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            aria-label={t.actions.swap}
             onClick={handleSwap}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
           >
-            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
             {t.actions.swap}
           </button>
           <select
@@ -303,8 +313,8 @@ export function ComparePanel({
 
       {/* Dual Offer Editors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {renderOfferEditor(t.compare.offerA, offerA, setOfferA)}
-        {renderOfferEditor(t.compare.offerB, offerB, setOfferB)}
+        {renderOfferEditor('a', t.compare.offerA, offerA, setOfferA)}
+        {renderOfferEditor('b', t.compare.offerB, offerB, setOfferB)}
       </div>
 
       {/* Winner Banner */}

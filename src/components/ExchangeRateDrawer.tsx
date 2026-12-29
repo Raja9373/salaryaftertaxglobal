@@ -25,6 +25,7 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-label={t.fx.heading}
         className="w-full px-5 py-3.5 flex items-center justify-between text-start hover:bg-slate-50/80 transition-colors cursor-pointer"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
@@ -58,6 +59,8 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
                 <input
                   id={`fx-${code}`}
                   type="number"
+                  dir="ltr"
+                  aria-label={`${code} ${CURRENCY_NAMES[code]} per 1 USD`}
                   min={0.01}
                   step={
                     code === 'VND'
@@ -91,10 +94,11 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
             </p>
             <button
               type="button"
+              aria-label={t.actions.resetBaseline}
               onClick={() => onChange({ ...DEFAULT_EXCHANGE_RATES_USD })}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               {t.actions.resetBaseline}
             </button>
           </div>
