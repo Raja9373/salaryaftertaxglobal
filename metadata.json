@@ -1,0 +1,6 @@
+{
+  "name": "SalaryAfterTaxGlobal",
+  "description": "Free 2027 global salary after tax calculator covering 25 countries with PPP disposable income, reverse net-to-gross math, offer comparison, and bonus hike analyzer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

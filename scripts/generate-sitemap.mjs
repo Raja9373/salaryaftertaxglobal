@@ -1,0 +1,152 @@
+import fs from 'fs';
+import path from 'path';
+
+const ORIGIN = 'https://www.salaryaftertaxglobal.com';
+const TODAY = new Date().toISOString().split('T')[0];
+
+const WAVE_1_LOCALES = ['en', 'es', 'de', 'fr', 'pt', 'hi'];
+const NON_DEFAULT_LOCALES = WAVE_1_LOCALES.filter((l) => l !== 'en');
+
+const DATA_PATH = path.resolve(process.cwd(), 'src', 'data', 'programmaticSalaries.json');
+const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf-8'));
+
+function localizedPath(basePath, locale) {
+  if (locale === 'en') return basePath;
+  if (basePath === '/') return `/${locale}/`;
+  return `/${locale}${basePath}`;
+}
+
+function buildAlternates(basePath) {
+  const alts = WAVE_1_LOCALES.map((loc) => ({
+    hreflang: loc,
+    href: `${ORIGIN}${localizedPath(basePath, loc)}`,
+  }));
+  alts.push({
+    hreflang: 'x-default',
+    href: `${ORIGIN}${localizedPath(basePath, 'en')}`,
+  });
+  return alts;
+}
+
+const entries = [];
+
+// Helper to register a route across all Wave 1 locales with hreflang alternates
+function addCluster(basePath, priority, changefreq) {
+  const alternates = buildAlternates(basePath);
+  for (const loc of WAVE_1_LOCALES) {
+    entries.push({
+      loc: `${ORIGIN}${localizedPath(basePath, loc)}`,
+      priority: loc === 'en' ? priority : String(Math.max(0.5, Number(priority) - 0.05).toFixed(2)),
+      changefreq,
+      alternates,
+    });
+  }
+}
+
+// 1. Core global pages across all 6 locales (en + es, de, fr, pt, hi)
+addCluster('/', '1.0', 'weekly');
+addCluster('/compare', '0.9', 'weekly');
+addCluster('/reverse-calculator', '0.9', 'weekly');
+
+// 2. All 25 country hubs across all 6 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
+const TOP_SALARIES_PER_COUNTRY = 6;
+for (const [country, salaries] of Object.entries(data.salariesByCountry)) {
+  addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly');
+
+  // Pick evenly spaced popular salary tiers for localized subdirectories (stays well under 5,000 URLs)
+  const topSet = new Set();
+  const midIdx = Math.floor(salaries.length / 2);
+  const candidates = [
+    salaries[Math.min(1, salaries.length - 1)],
+    salaries[Math.max(0, midIdx - 2)],
+    salaries[midIdx],
+    salaries[Math.min(salaries.length - 1, midIdx + 2)],
+    salaries[Math.max(0, salaries.length - 3)],
+    salaries[salaries.length - 1],
+  ].filter((v) => v !== undefined);
+  for (const c of candidates) {
+    if (topSet.size < TOP_SALARIES_PER_COUNTRY) topSet.add(c);
+  }
+  for (const s of salaries) {
+    if (topSet.size >= TOP_SALARIES_PER_COUNTRY) break;
+    topSet.add(s);
+  }
+
+  for (const amount of salaries) {
+    const basePath = `/${country}/${amount}-after-tax`;
+    if (topSet.has(amount)) {
+      addCluster(basePath, '0.8', 'monthly');
+    } else {
+      entries.push({
+        loc: `${ORIGIN}${basePath}`,
+        priority: '0.8',
+        changefreq: 'monthly',
+        alternates: buildAlternates(basePath),
+      });
+    }
+  }
+}
+
+// 3. State / Province / Canton regional routes (EN primary with full hreflang alternates)
+for (const group of data.regionalRoutes || []) {
+  for (const region of group.regions) {
+    for (const amount of group.salaries) {
+      const basePath = `/${group.country}/${region.slug}/${amount}-after-tax`;
+      entries.push({
+        loc: `${ORIGIN}${basePath}`,
+        priority: '0.75',
+        changefreq: 'monthly',
+        alternates: buildAlternates(basePath),
+      });
+    }
+  }
+}
+
+// 4. Major city salary routes across remaining countries (EN primary with hreflang alternates)
+for (const group of data.cityHubRoutes || []) {
+  for (const citySlug of group.cities) {
+    for (const amount of group.salaries) {
+      const basePath = `/${group.country}/${citySlug}/${amount}-after-tax`;
+      entries.push({
+        loc: `${ORIGIN}${basePath}`,
+        priority: '0.7',
+        changefreq: 'monthly',
+        alternates: buildAlternates(basePath),
+      });
+    }
+  }
+}
+
+// Deduplicate
+const seen = new Set();
+const uniqueUrls = entries.filter((u) => {
+  if (seen.has(u.loc)) return false;
+  seen.add(u.loc);
+  return true;
+});
+
+const xml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ...uniqueUrls.map((u) => {
+    const altXml = u.alternates
+      .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`)
+      .join('\n');
+    return `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+${altXml}
+  </url>`;
+  }),
+  '</urlset>',
+  '',
+].join('\n');
+
+const publicDir = path.resolve(process.cwd(), 'public');
+fs.mkdirSync(publicDir, { recursive: true });
+fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xml, 'utf-8');
+console.log(
+  `Generated public/sitemap.xml with ${uniqueUrls.length} canonical URLs across ${WAVE_1_LOCALES.length} locales (en + ${NON_DEFAULT_LOCALES.join(', ')}).`
+);
