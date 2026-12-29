@@ -28,7 +28,17 @@ export type LocaleCode =
   | 'ur'
   | 'tl'
   | 'el'
-  | 'uk';
+  | 'uk'
+  | 'fa'
+  | 'he'
+  | 'sw'
+  | 'ta'
+  | 'te'
+  | 'mr'
+  | 'gu'
+  | 'bg'
+  | 'sk'
+  | 'hr';
 
 export interface LocaleDefinition {
   code: LocaleCode;
@@ -406,6 +416,126 @@ export const SUPPORTED_LOCALES: LocaleDefinition[] = [
     flag: '🇺🇦',
     prefix: '/uk',
     numberLocale: 'uk-UA',
+  },
+  {
+    code: 'fa',
+    htmlLang: 'fa',
+    dir: 'rtl',
+    ogLocale: 'fa_IR',
+    nativeName: 'فارسی',
+    englishName: 'Persian / Farsi',
+    shortCode: 'FA',
+    flag: '🇮🇷',
+    prefix: '/fa',
+    numberLocale: 'fa-IR-u-nu-latn',
+  },
+  {
+    code: 'he',
+    htmlLang: 'he',
+    dir: 'rtl',
+    ogLocale: 'he_IL',
+    nativeName: 'עברית',
+    englishName: 'Hebrew',
+    shortCode: 'HE',
+    flag: '🇮🇱',
+    prefix: '/he',
+    numberLocale: 'he-IL',
+  },
+  {
+    code: 'sw',
+    htmlLang: 'sw',
+    dir: 'ltr',
+    ogLocale: 'sw_KE',
+    nativeName: 'Kiswahili',
+    englishName: 'Swahili',
+    shortCode: 'SW',
+    flag: '🇰🇪',
+    prefix: '/sw',
+    numberLocale: 'sw-KE',
+  },
+  {
+    code: 'ta',
+    htmlLang: 'ta',
+    dir: 'ltr',
+    ogLocale: 'ta_IN',
+    nativeName: 'தமிழ்',
+    englishName: 'Tamil',
+    shortCode: 'TA',
+    flag: '🇮🇳',
+    prefix: '/ta',
+    numberLocale: 'ta-IN-u-nu-latn',
+  },
+  {
+    code: 'te',
+    htmlLang: 'te',
+    dir: 'ltr',
+    ogLocale: 'te_IN',
+    nativeName: 'తెలుగు',
+    englishName: 'Telugu',
+    shortCode: 'TE',
+    flag: '🇮🇳',
+    prefix: '/te',
+    numberLocale: 'te-IN-u-nu-latn',
+  },
+  {
+    code: 'mr',
+    htmlLang: 'mr',
+    dir: 'ltr',
+    ogLocale: 'mr_IN',
+    nativeName: 'मराठी',
+    englishName: 'Marathi',
+    shortCode: 'MR',
+    flag: '🇮🇳',
+    prefix: '/mr',
+    numberLocale: 'mr-IN-u-nu-latn',
+  },
+  {
+    code: 'gu',
+    htmlLang: 'gu',
+    dir: 'ltr',
+    ogLocale: 'gu_IN',
+    nativeName: 'ગુજરાતી',
+    englishName: 'Gujarati',
+    shortCode: 'GU',
+    flag: '🇮🇳',
+    prefix: '/gu',
+    numberLocale: 'gu-IN-u-nu-latn',
+  },
+  {
+    code: 'bg',
+    htmlLang: 'bg',
+    dir: 'ltr',
+    ogLocale: 'bg_BG',
+    nativeName: 'Български',
+    englishName: 'Bulgarian',
+    shortCode: 'BG',
+    flag: '🇧🇬',
+    prefix: '/bg',
+    numberLocale: 'bg-BG',
+  },
+  {
+    code: 'sk',
+    htmlLang: 'sk',
+    dir: 'ltr',
+    ogLocale: 'sk_SK',
+    nativeName: 'Slovenčina',
+    englishName: 'Slovak',
+    shortCode: 'SK',
+    flag: '🇸🇰',
+    prefix: '/sk',
+    numberLocale: 'sk-SK',
+  },
+  {
+    code: 'hr',
+    htmlLang: 'hr',
+    dir: 'ltr',
+    ogLocale: 'hr_HR',
+    nativeName: 'Hrvatski',
+    englishName: 'Croatian',
+    shortCode: 'HR',
+    flag: '🇭🇷',
+    prefix: '/hr',
+    numberLocale: 'hr-HR',
   },
 ];
 

@@ -8,6 +8,9 @@ import { WAVE4_SEA_TRANSLATIONS } from './wave4Sea';
 import { WAVE4_EAST_EU_TRANSLATIONS } from './wave4EastEu';
 import { WAVE5_ASIA_TRANSLATIONS } from './wave5Asia';
 import { WAVE5_GLOBAL_TRANSLATIONS } from './wave5Global';
+import { WAVE6_RTL_AFRICA_TRANSLATIONS } from './wave6RtlAfrica';
+import { WAVE6_INDIC_TRANSLATIONS } from './wave6Indic';
+import { WAVE6_EUROPE_TRANSLATIONS } from './wave6Europe';
 
 export interface TranslationDictionary {
   nav: {
@@ -2134,6 +2137,9 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
   ...WAVE4_EAST_EU_TRANSLATIONS,
   ...WAVE5_ASIA_TRANSLATIONS,
   ...WAVE5_GLOBAL_TRANSLATIONS,
+  ...WAVE6_RTL_AFRICA_TRANSLATIONS,
+  ...WAVE6_INDIC_TRANSLATIONS,
+  ...WAVE6_EUROPE_TRANSLATIONS,
 };
 
 export function getTranslations(locale: LocaleCode): TranslationDictionary {

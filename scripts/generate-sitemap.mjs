@@ -9,7 +9,8 @@ const WAVE_2_LOCALES = ['it', 'nl', 'ja', 'ko', 'pl', 'tr'];
 const WAVE_3_LOCALES = ['ar', 'sv', 'nb', 'da', 'fi', 'cs'];
 const WAVE_4_LOCALES = ['id', 'ms', 'th', 'vi', 'ro', 'hu'];
 const WAVE_5_LOCALES = ['zh', 'bn', 'ur', 'tl', 'el', 'uk'];
-const ALL_LOCALES = [...WAVE_1_LOCALES, ...WAVE_2_LOCALES, ...WAVE_3_LOCALES, ...WAVE_4_LOCALES, ...WAVE_5_LOCALES];
+const WAVE_6_LOCALES = ['fa', 'he', 'sw', 'ta', 'te', 'mr', 'gu', 'bg', 'sk', 'hr'];
+const ALL_LOCALES = [...WAVE_1_LOCALES, ...WAVE_2_LOCALES, ...WAVE_3_LOCALES, ...WAVE_4_LOCALES, ...WAVE_5_LOCALES, ...WAVE_6_LOCALES];
 const NON_DEFAULT_LOCALES = ALL_LOCALES.filter((l) => l !== 'en');
 const HREFLANG_MAP = { zh: 'zh-Hans' };
 
@@ -36,7 +37,7 @@ function buildAlternates(basePath) {
 
 const entries = [];
 
-// Helper to register a route across a locale subset with full 30-locale hreflang alternates
+// Helper to register a route across a locale subset with full 40-locale hreflang alternates
 function addCluster(basePath, priority, changefreq, locales = WAVE_1_LOCALES) {
   const alternates = buildAlternates(basePath);
   for (const loc of locales) {
@@ -49,7 +50,7 @@ function addCluster(basePath, priority, changefreq, locales = WAVE_1_LOCALES) {
   }
 }
 
-// 1. Core global pages across all 30 locales (Waves 1-5)
+// 1. Core global pages across all 40 locales (Waves 1-6)
 addCluster('/', '1.0', 'weekly', ALL_LOCALES);
 addCluster('/compare', '0.9', 'weekly', ALL_LOCALES);
 addCluster('/reverse-calculator', '0.9', 'weekly', ALL_LOCALES);
@@ -65,7 +66,7 @@ for (const trustPath of TRUST_PAGES) {
   });
 }
 
-// 2. All 40 country hubs across all 30 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
+// 2. All 40 country hubs across all 40 locales + full EN salary brackets + top 6 salaries per country across Wave 1 locales
 const TOP_SALARIES_PER_COUNTRY = 6;
 for (const [country, salaries] of Object.entries(data.salariesByCountry)) {
   addCluster(`/${country}-salary-after-tax`, '0.9', 'monthly', ALL_LOCALES);

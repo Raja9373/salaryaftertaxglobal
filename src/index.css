@@ -85,6 +85,77 @@
   line-height: 1.75;
 }
 
+[lang="fa"] body {
+  font-family: "Vazirmatn", "Noto Sans Arabic", var(--font-sans);
+}
+
+[lang="fa"] h1,
+[lang="fa"] h2,
+[lang="fa"] h3,
+[lang="fa"] h4 {
+  font-family: "Vazirmatn", "Noto Sans Arabic", var(--font-display);
+}
+
+[lang="he"] body {
+  font-family: "Noto Sans Hebrew", var(--font-sans);
+}
+
+[lang="he"] h1,
+[lang="he"] h2,
+[lang="he"] h3,
+[lang="he"] h4 {
+  font-family: "Noto Sans Hebrew", var(--font-display);
+}
+
+[lang="ta"] body {
+  font-family: "Noto Sans Tamil", var(--font-sans);
+}
+
+[lang="ta"] h1,
+[lang="ta"] h2,
+[lang="ta"] h3,
+[lang="ta"] h4 {
+  font-family: "Noto Sans Tamil", var(--font-display);
+}
+
+[lang="te"] body {
+  font-family: "Noto Sans Telugu", var(--font-sans);
+}
+
+[lang="te"] h1,
+[lang="te"] h2,
+[lang="te"] h3,
+[lang="te"] h4 {
+  font-family: "Noto Sans Telugu", var(--font-display);
+}
+
+[lang="hi"] body,
+[lang="mr"] body {
+  font-family: "Noto Sans Devanagari", var(--font-sans);
+}
+
+[lang="hi"] h1,
+[lang="hi"] h2,
+[lang="hi"] h3,
+[lang="hi"] h4,
+[lang="mr"] h1,
+[lang="mr"] h2,
+[lang="mr"] h3,
+[lang="mr"] h4 {
+  font-family: "Noto Sans Devanagari", var(--font-display);
+}
+
+[lang="gu"] body {
+  font-family: "Noto Sans Gujarati", var(--font-sans);
+}
+
+[lang="gu"] h1,
+[lang="gu"] h2,
+[lang="gu"] h3,
+[lang="gu"] h4 {
+  font-family: "Noto Sans Gujarati", var(--font-display);
+}
+
 /* Custom accessible range slider styling */
 input[type="range"].fintech-slider {
   -webkit-appearance: none;
