@@ -24,7 +24,7 @@ export function AdSlot({ slot, className = '' }: AdSlotProps) {
   const slotId = ADSENSE_CONFIG.slots[slot];
   const isLive =
     ADSENSE_CONFIG.enabled &&
-    ADSENSE_CONFIG.publisherId !== 'ca-pub-0000000000000000' &&
+    (ADSENSE_CONFIG.publisherId as string) !== 'ca-pub-0000000000000000' &&
     Boolean(slotId);
 
   const reservedHeightClass =

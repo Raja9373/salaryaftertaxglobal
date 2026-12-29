@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
-import { ALL_CURRENCIES, CURRENCY_NAMES, DEFAULT_EXCHANGE_RATES_USD } from '../data/exchangeRates';
+import { ALL_CURRENCIES, CURRENCY_NAMES, DEFAULT_EXCHANGE_RATES_USD, LAST_FX_UPDATED } from '../data/exchangeRates';
 import { TranslationDictionary } from '../i18n/translations';
 import { CurrencyCode } from '../types/tax';
 
@@ -88,9 +88,9 @@ export function ExchangeRateDrawer({ rates, onChange, t }: ExchangeRateDrawerPro
             ))}
           </div>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <p className="text-xs text-slate-500">
-              {t.fx.localOnlyNote}
+              {t.fx.localOnlyNote} · <span className="font-mono tabular-nums">Rates updated: {LAST_FX_UPDATED}</span>
             </p>
             <button
               type="button"

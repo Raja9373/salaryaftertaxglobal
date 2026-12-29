@@ -17,10 +17,10 @@ export const SITE_CONFIG = {
 } as const;
 
 export const ADSENSE_CONFIG = {
-  // Replace with your approved Google AdSense publisher ID (e.g., 'ca-pub-1234567890123456')
-  publisherId: 'ca-pub-0000000000000000',
-  // Must match public/ads.txt (without the 'ca-' prefix)
-  adsTxtPublisherId: 'pub-0000000000000000',
+  // Approved/live Google AdSense publisher ID
+  publisherId: 'ca-pub-9048615701580913',
+  // Matches public/ads.txt (without the 'ca-' prefix)
+  adsTxtPublisherId: 'pub-9048615701580913',
   // Google seller certification ID (do not change)
   certificationId: 'f08c47fec0942fa0',
   // Keep false in development / pre-approval so ad containers stay cleanly collapsed

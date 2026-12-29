@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { SITE_CONFIG, TrustPageSlug } from '../config/site';
 import { TAX_YEAR } from '../data/countries';
+import { LAST_FX_UPDATED } from '../data/exchangeRates';
 
 interface TrustPageProps {
   page: TrustPageSlug;
@@ -225,6 +226,16 @@ function MethodologyContent({ onNavigate }: { onNavigate: (path: string) => void
           available as a secondary comparison selector). Below is an exact breakdown of what is
           modeled and what is intentionally simplified.
         </p>
+        <div className="pt-2 flex flex-wrap gap-3 text-xs">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+            <span className="font-semibold text-slate-900">Tax Year: {TAX_YEAR}</span>
+            <span className="text-slate-400" aria-hidden="true">·</span>
+            <span>Baseline estimates — reviewed annually</span>
+          </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-900 font-mono tabular-nums">
+            <span>Rates updated: {LAST_FX_UPDATED}</span>
+          </div>
+        </div>
       </div>
 
       <section className="space-y-3 max-w-3xl">
@@ -259,14 +270,15 @@ function MethodologyContent({ onNavigate }: { onNavigate: (path: string) => void
       </section>
 
       <section className="space-y-3 max-w-3xl border-t border-slate-100 pt-6">
-        <h3 className="text-lg font-semibold text-slate-900">3. Static USD Exchange Rate Baselines</h3>
+        <h3 className="text-lg font-semibold text-slate-900">3. Automated Weekly USD Exchange Rate Baselines</h3>
         <p className="text-sm text-slate-600 leading-relaxed">
-          To keep the tool fast, private, and free from external API dependencies or rate limits,
-          multi-currency comparisons use a curated static {TAX_YEAR} baseline table across{' '}
-          {SITE_CONFIG.currencyCount} currencies anchored to <strong>USD = 1.00</strong>. Because
-          real-world foreign exchange markets fluctuate daily, every currency rate can be edited
-          directly inside the &ldquo;Exchange Rates&rdquo; drawer at the bottom of the calculator.
-          Your custom overrides stay strictly in your browser.
+          To keep the tool fast, private, and free from runtime API failures or rate limits,
+          multi-currency comparisons use a bundled static table across{' '}
+          {SITE_CONFIG.currencyCount} currencies anchored to <strong>USD = 1.00</strong> (last
+          synced on <span className="font-mono font-medium text-slate-900">{LAST_FX_UPDATED}</span>{' '}
+          via automated weekly updates from the free Frankfurter API, with static fallbacks for
+          non-listed currencies). Every currency rate can also be edited directly inside the
+          &ldquo;Exchange Rates&rdquo; drawer; custom overrides stay strictly in your browser.
         </p>
       </section>
 

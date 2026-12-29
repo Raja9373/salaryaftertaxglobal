@@ -6,7 +6,7 @@ import {
   TAX_YEAR,
   TRENDING_ROUTES,
 } from './data/countries';
-import { DEFAULT_EXCHANGE_RATES_USD } from './data/exchangeRates';
+import { DEFAULT_EXCHANGE_RATES_USD, LAST_FX_UPDATED } from './data/exchangeRates';
 import { getCityById, getMonthlyLivingTotal } from './data/pppCities';
 import { CountrySlug, CurrencyCode, WorldRegion } from './types/tax';
 import { calculateTax } from './utils/taxEngine';
@@ -1229,7 +1229,9 @@ export default function App() {
                 {t.footer.contact}
               </a>
             </nav>
-            <span className="shrink-0">{t.footer.copyright(TAX_YEAR)}</span>
+            <span className="shrink-0 font-mono tabular-nums">
+              Rates updated: {LAST_FX_UPDATED} · {t.footer.copyright(TAX_YEAR)}
+            </span>
           </div>
         </div>
       </footer>

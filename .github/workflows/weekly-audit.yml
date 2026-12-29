@@ -13,9 +13,12 @@ on:
       - 'src/i18n/**'
       - 'scripts/generate-sitemap.mjs'
 
+permissions:
+  contents: write
+
 jobs:
   audit-and-ping:
-    name: Build, Audit Sitemap & Ping IndexNow
+    name: Update FX Rates, Audit Sitemap & Ping IndexNow
     runs-on: ubuntu-latest
 
     steps:
@@ -30,6 +33,18 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Update USD exchange rates (Frankfurter API)
+        run: npm run update-rates
+
+      - name: Check if exchangeRates.ts changed
+        id: fx_check
+        run: |
+          if [ -n "$(git status --porcelain src/data/exchangeRates.ts)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: TypeScript check
         run: npx tsc --noEmit
 
@@ -38,6 +53,15 @@ jobs:
 
       - name: Validate sitemap.xml
         run: npm run validate-sitemap
+
+      - name: Commit & push updated exchange rates
+        if: steps.fx_check.outputs.changed == 'true' && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/exchangeRates.ts
+          git commit -m "chore: auto-update USD exchange rates [skip ci]"
+          git push origin HEAD:main
 
       - name: Ping IndexNow
         continue-on-error: true
