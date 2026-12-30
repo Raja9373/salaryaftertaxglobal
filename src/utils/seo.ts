@@ -1,4 +1,4 @@
-import { SITE_CONFIG, TrustPageSlug } from '../config/site';
+import { ANALYTICS_CONFIG, SITE_CONFIG, TrustPageSlug } from '../config/site';
 import { CANONICAL_ORIGIN, COUNTRY_BY_SLUG, TAX_YEAR } from '../data/countries';
 import {
   buildHreflangCluster,
@@ -402,6 +402,20 @@ export function buildTrustPageSeoPayload(page: TrustPageSlug): PageSeoPayload {
       quickAnswer: `All estimates run deterministically in your browser using ${TAX_YEAR} single-filer tax slabs, statutory employee social caps, editable USD FX baselines, and illustrative city living-cost tables.`,
       breadcrumb: 'Methodology',
     },
+    '/editorial-policy': {
+      title: `Editorial Policy & Official Tax Sources | ${SITE_CONFIG.name}`,
+      description: `How ${SITE_CONFIG.domain} sources, verifies, and updates ${TAX_YEAR} tax brackets across 40 official government revenue authorities and weekly FX baselines.`,
+      h1: 'Editorial Policy & Official Sources',
+      quickAnswer: `We prioritize primary government tax authorities across all 40 supported countries, refresh USD FX rates weekly, and keep advertising completely separate from calculation logic.`,
+      breadcrumb: 'Editorial Policy',
+    },
+    '/guides': {
+      title: `Global Tax & Take-Home Pay Guides (${TAX_YEAR}) | ${SITE_CONFIG.name}`,
+      description: `Practical ${TAX_YEAR} guides on effective vs. marginal tax rates, PPP salary comparisons, zero-tax expat hubs, reverse net-to-gross math, and India tax regimes.`,
+      h1: `Global Tax & Take-Home Pay Guides (${TAX_YEAR})`,
+      quickAnswer: `Clear, formula-backed guides explaining progressive tax rates, PPP living-cost math, expat taxation trade-offs, and offer negotiation strategies across 40 countries.`,
+      breadcrumb: 'Guides',
+    },
     '/privacy-policy': {
       title: `Privacy Policy & Ad Disclosure | ${SITE_CONFIG.name}`,
       description: `Read our privacy policy covering client-side local salary calculations, cookies, analytics, and Google AdSense third-party ad preferences.`,
@@ -465,16 +479,42 @@ export function applySeoHead(payload: PageSeoPayload): void {
     el.setAttribute('content', content);
   };
 
+  const ogImageUrl = `${CANONICAL_ORIGIN}/og-image.jpg`;
+
   setMeta('meta[name="description"]', 'name', 'description', payload.description);
+  setMeta(
+    'meta[name="robots"]',
+    'name',
+    'robots',
+    'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  );
+  if (ANALYTICS_CONFIG.gscVerificationToken) {
+    setMeta(
+      'meta[name="google-site-verification"]',
+      'name',
+      'google-site-verification',
+      ANALYTICS_CONFIG.gscVerificationToken
+    );
+  }
   setMeta('meta[property="og:type"]', 'property', 'og:type', 'website');
   setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_CONFIG.domain);
   setMeta('meta[property="og:title"]', 'property', 'og:title', payload.title);
   setMeta('meta[property="og:description"]', 'property', 'og:description', payload.description);
   setMeta('meta[property="og:url"]', 'property', 'og:url', payload.canonicalUrl);
   setMeta('meta[property="og:locale"]', 'property', 'og:locale', payload.ogLocale);
+  setMeta('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  setMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1200');
+  setMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '630');
+  setMeta(
+    'meta[property="og:image:alt"]',
+    'property',
+    'og:image:alt',
+    `${SITE_CONFIG.name} — ${TAX_YEAR} Global After-Tax Salary & PPP Calculator`
+  );
   setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
   setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', payload.title);
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', payload.description);
+  setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
 
   // Self-referencing canonical tag
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -506,36 +546,64 @@ export function applySeoHead(payload: PageSeoPayload): void {
     document.head.appendChild(script);
   }
 
+  const orgId = `${CANONICAL_ORIGIN}/#organization`;
+  const siteId = `${CANONICAL_ORIGIN}/#website`;
+
+  const commonNodes = [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: SITE_CONFIG.domain,
+      url: `${CANONICAL_ORIGIN}/`,
+      email: SITE_CONFIG.contactEmail,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${CANONICAL_ORIGIN}/favicon.svg`,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      name: SITE_CONFIG.domain,
+      url: `${CANONICAL_ORIGIN}/`,
+      publisher: { '@id': orgId },
+      inLanguage: payload.htmlLang,
+    },
+  ];
+
+  const breadcrumbNode = {
+    '@type': 'BreadcrumbList',
+    itemListElement: payload.breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: b.url,
+    })),
+  };
+
+  const isGuidesPage = payload.basePath === '/guides';
+
   const schemaGraph = payload.isTrustPage
     ? {
         '@context': 'https://schema.org',
         '@graph': [
+          ...commonNodes,
           {
-            '@type': 'WebPage',
+            '@type': isGuidesPage ? 'CollectionPage' : 'WebPage',
             name: payload.title,
             url: payload.canonicalUrl,
             inLanguage: payload.htmlLang,
             description: payload.description,
-            isPartOf: {
-              '@type': 'WebSite',
-              name: SITE_CONFIG.domain,
-              url: `${CANONICAL_ORIGIN}/`,
-            },
+            isPartOf: { '@id': siteId },
+            publisher: { '@id': orgId },
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: payload.breadcrumbs.map((b, idx) => ({
-              '@type': 'ListItem',
-              position: idx + 1,
-              name: b.name,
-              item: b.url,
-            })),
-          },
+          breadcrumbNode,
         ],
       }
     : {
         '@context': 'https://schema.org',
         '@graph': [
+          ...commonNodes,
           {
             '@type': 'SoftwareApplication',
             name: `SalaryAfterTaxGlobal (${TAX_YEAR})`,
@@ -544,21 +612,15 @@ export function applySeoHead(payload: PageSeoPayload): void {
             inLanguage: payload.htmlLang,
             url: payload.canonicalUrl,
             description: payload.description,
+            publisher: { '@id': orgId },
+            isPartOf: { '@id': siteId },
             offers: {
               '@type': 'Offer',
               price: '0',
               priceCurrency: 'USD',
             },
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: payload.breadcrumbs.map((b, idx) => ({
-              '@type': 'ListItem',
-              position: idx + 1,
-              name: b.name,
-              item: b.url,
-            })),
-          },
+          breadcrumbNode,
           {
             '@type': 'FAQPage',
             inLanguage: payload.htmlLang,

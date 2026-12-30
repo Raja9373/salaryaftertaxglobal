@@ -14,7 +14,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|sitemap\\.xml$|robots\\.txt$|ads\\.txt$|satg2026idx9f4a8c2e1b7d3058a4f6\\.txt$|favicon\\.ico$).*)",
+      "source": "/((?!assets/|sitemaps/|sitemap\\.xml$|robots\\.txt$|ads\\.txt$|satg2026idx9f4a8c2e1b7d3058a4f6\\.txt$|favicon\\.ico$|favicon\\.svg$|og-image\\.jpg$|site\\.webmanifest$).*)",
       "destination": "/index.html"
     }
   ],
@@ -55,6 +55,50 @@
         {
           "key": "Content-Type",
           "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/sitemaps/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/og-image.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/favicon.svg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/site.webmanifest",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
         }
       ]
     },

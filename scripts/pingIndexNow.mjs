@@ -2,15 +2,44 @@ import fs from 'fs';
 import path from 'path';
 
 const HOST = 'www.salaryaftertaxglobal.com';
+const ORIGIN = `https://${HOST}`;
 const INDEXNOW_KEY = 'satg2026idx9f4a8c2e1b7d3058a4f6';
-const KEY_LOCATION = `https://${HOST}/${INDEXNOW_KEY}.txt`;
-const SITEMAP_PATH = path.resolve(process.cwd(), 'public', 'sitemap.xml');
+const KEY_LOCATION = `${ORIGIN}/${INDEXNOW_KEY}.txt`;
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+const SITEMAP_PATH = path.join(PUBLIC_DIR, 'sitemap.xml');
 const BATCH_SIZE = 500;
 const DRY_RUN = process.argv.includes('--dry-run');
 
-function extractLocsFromSitemap(xml) {
+function extractLocsFromXml(xml) {
   const matches = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)];
   return matches.map((m) => m[1].trim()).filter(Boolean);
+}
+
+function collectAllUrls() {
+  const rootXml = fs.readFileSync(SITEMAP_PATH, 'utf-8');
+  if (!rootXml.includes('<sitemapindex')) {
+    return extractLocsFromXml(rootXml);
+  }
+  const childUrls = extractLocsFromXml(rootXml);
+  const all = [];
+  const seen = new Set();
+  for (const childUrl of childUrls) {
+    if (!childUrl.startsWith(`${ORIGIN}/`)) continue;
+    const rel = childUrl.slice(`${ORIGIN}/`.length);
+    const localPath = path.join(PUBLIC_DIR, rel);
+    if (!fs.existsSync(localPath)) {
+      console.error(`Missing child sitemap referenced by index: public/${rel}`);
+      process.exit(1);
+    }
+    const childXml = fs.readFileSync(localPath, 'utf-8');
+    for (const loc of extractLocsFromXml(childXml)) {
+      if (!seen.has(loc)) {
+        seen.add(loc);
+        all.push(loc);
+      }
+    }
+  }
+  return all;
 }
 
 async function main() {
@@ -19,17 +48,16 @@ async function main() {
     process.exit(1);
   }
 
-  const keyFilePath = path.resolve(process.cwd(), 'public', `${INDEXNOW_KEY}.txt`);
+  const keyFilePath = path.join(PUBLIC_DIR, `${INDEXNOW_KEY}.txt`);
   if (!fs.existsSync(keyFilePath)) {
     console.error(`Missing verification file at public/${INDEXNOW_KEY}.txt`);
     process.exit(1);
   }
 
-  const xml = fs.readFileSync(SITEMAP_PATH, 'utf-8');
-  const urls = extractLocsFromSitemap(xml);
+  const urls = collectAllUrls();
 
   if (urls.length === 0) {
-    console.log('No URLs found in public/sitemap.xml.');
+    console.log('No URLs found in sitemap(s).');
     return;
   }
 

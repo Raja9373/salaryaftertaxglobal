@@ -32,9 +32,20 @@ export const ADSENSE_CONFIG = {
   },
 } as const;
 
+/**
+ * Disabled-by-default analytics & Google Search Console verification config.
+ * Leave empty strings until you connect your real GA4 property / GSC token.
+ */
+export const ANALYTICS_CONFIG = {
+  ga4MeasurementId: '',
+  gscVerificationToken: '',
+} as const;
+
 export type TrustPageSlug =
   | '/about'
   | '/methodology'
+  | '/editorial-policy'
+  | '/guides'
   | '/privacy-policy'
   | '/terms'
   | '/contact';
@@ -42,6 +53,8 @@ export type TrustPageSlug =
 export const TRUST_PAGE_SLUGS: TrustPageSlug[] = [
   '/about',
   '/methodology',
+  '/editorial-policy',
+  '/guides',
   '/privacy-policy',
   '/terms',
   '/contact',

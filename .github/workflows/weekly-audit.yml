@@ -54,6 +54,9 @@ jobs:
       - name: Validate sitemap.xml
         run: npm run validate-sitemap
 
+      - name: Run SEO health audit
+        run: npm run seo-audit
+
       - name: Commit & push updated exchange rates
         if: steps.fx_check.outputs.changed == 'true' && github.event_name != 'pull_request'
         run: |

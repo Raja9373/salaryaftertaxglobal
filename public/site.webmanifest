@@ -1,0 +1,18 @@
+{
+  "name": "SalaryAfterTaxGlobal",
+  "short_name": "SalaryAfterTax",
+  "description": "Global after-tax salary, take-home pay, and PPP cost-of-living calculator across 40 countries and 40 languages (Tax Year 2027).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

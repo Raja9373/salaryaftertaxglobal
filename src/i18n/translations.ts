@@ -1,16 +1,5 @@
 import { WorldRegion } from '../types/tax';
 import { LocaleCode } from './config';
-import { WAVE2_EUROPE_TRANSLATIONS } from './wave2Europe';
-import { WAVE2_ASIA_TRANSLATIONS } from './wave2Asia';
-import { WAVE3_RTL_NORDIC_TRANSLATIONS } from './wave3RtlNordic';
-import { WAVE3_NORDIC_CZECH_TRANSLATIONS } from './wave3NordicCzech';
-import { WAVE4_SEA_TRANSLATIONS } from './wave4Sea';
-import { WAVE4_EAST_EU_TRANSLATIONS } from './wave4EastEu';
-import { WAVE5_ASIA_TRANSLATIONS } from './wave5Asia';
-import { WAVE5_GLOBAL_TRANSLATIONS } from './wave5Global';
-import { WAVE6_RTL_AFRICA_TRANSLATIONS } from './wave6RtlAfrica';
-import { WAVE6_INDIC_TRANSLATIONS } from './wave6Indic';
-import { WAVE6_EUROPE_TRANSLATIONS } from './wave6Europe';
 
 export interface TranslationDictionary {
   nav: {
@@ -330,7 +319,7 @@ export interface TranslationDictionary {
   };
 }
 
-export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
+export const TRANSLATIONS: Partial<Record<LocaleCode, TranslationDictionary>> = {
   en: {
     nav: {
       calculator: 'Calculator',
@@ -2129,19 +2118,66 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       ],
     },
   },
-  ...WAVE2_EUROPE_TRANSLATIONS,
-  ...WAVE2_ASIA_TRANSLATIONS,
-  ...WAVE3_RTL_NORDIC_TRANSLATIONS,
-  ...WAVE3_NORDIC_CZECH_TRANSLATIONS,
-  ...WAVE4_SEA_TRANSLATIONS,
-  ...WAVE4_EAST_EU_TRANSLATIONS,
-  ...WAVE5_ASIA_TRANSLATIONS,
-  ...WAVE5_GLOBAL_TRANSLATIONS,
-  ...WAVE6_RTL_AFRICA_TRANSLATIONS,
-  ...WAVE6_INDIC_TRANSLATIONS,
-  ...WAVE6_EUROPE_TRANSLATIONS,
 };
 
+const TRANSLATION_CACHE: Partial<Record<LocaleCode, TranslationDictionary>> = {
+  ...TRANSLATIONS,
+};
+
+const WAVE_LOADERS: Partial<Record<LocaleCode, () => Promise<Partial<Record<LocaleCode, TranslationDictionary>>>>> = {
+  it: async () => (await import('./wave2Europe')).WAVE2_EUROPE_TRANSLATIONS,
+  nl: async () => (await import('./wave2Europe')).WAVE2_EUROPE_TRANSLATIONS,
+  pl: async () => (await import('./wave2Europe')).WAVE2_EUROPE_TRANSLATIONS,
+  tr: async () => (await import('./wave2Europe')).WAVE2_EUROPE_TRANSLATIONS,
+  ja: async () => (await import('./wave2Asia')).WAVE2_ASIA_TRANSLATIONS,
+  ko: async () => (await import('./wave2Asia')).WAVE2_ASIA_TRANSLATIONS,
+  ar: async () => (await import('./wave3RtlNordic')).WAVE3_RTL_NORDIC_TRANSLATIONS,
+  sv: async () => (await import('./wave3RtlNordic')).WAVE3_RTL_NORDIC_TRANSLATIONS,
+  nb: async () => (await import('./wave3RtlNordic')).WAVE3_RTL_NORDIC_TRANSLATIONS,
+  da: async () => (await import('./wave3NordicCzech')).WAVE3_NORDIC_CZECH_TRANSLATIONS,
+  fi: async () => (await import('./wave3NordicCzech')).WAVE3_NORDIC_CZECH_TRANSLATIONS,
+  cs: async () => (await import('./wave3NordicCzech')).WAVE3_NORDIC_CZECH_TRANSLATIONS,
+  id: async () => (await import('./wave4Sea')).WAVE4_SEA_TRANSLATIONS,
+  ms: async () => (await import('./wave4Sea')).WAVE4_SEA_TRANSLATIONS,
+  th: async () => (await import('./wave4Sea')).WAVE4_SEA_TRANSLATIONS,
+  vi: async () => (await import('./wave4Sea')).WAVE4_SEA_TRANSLATIONS,
+  ro: async () => (await import('./wave4EastEu')).WAVE4_EAST_EU_TRANSLATIONS,
+  hu: async () => (await import('./wave4EastEu')).WAVE4_EAST_EU_TRANSLATIONS,
+  zh: async () => (await import('./wave5Asia')).WAVE5_ASIA_TRANSLATIONS,
+  bn: async () => (await import('./wave5Asia')).WAVE5_ASIA_TRANSLATIONS,
+  ur: async () => (await import('./wave5Asia')).WAVE5_ASIA_TRANSLATIONS,
+  tl: async () => (await import('./wave5Global')).WAVE5_GLOBAL_TRANSLATIONS,
+  el: async () => (await import('./wave5Global')).WAVE5_GLOBAL_TRANSLATIONS,
+  uk: async () => (await import('./wave5Global')).WAVE5_GLOBAL_TRANSLATIONS,
+  fa: async () => (await import('./wave6RtlAfrica')).WAVE6_RTL_AFRICA_TRANSLATIONS,
+  he: async () => (await import('./wave6RtlAfrica')).WAVE6_RTL_AFRICA_TRANSLATIONS,
+  sw: async () => (await import('./wave6RtlAfrica')).WAVE6_RTL_AFRICA_TRANSLATIONS,
+  ta: async () => (await import('./wave6Indic')).WAVE6_INDIC_TRANSLATIONS,
+  te: async () => (await import('./wave6Indic')).WAVE6_INDIC_TRANSLATIONS,
+  mr: async () => (await import('./wave6Indic')).WAVE6_INDIC_TRANSLATIONS,
+  gu: async () => (await import('./wave6Indic')).WAVE6_INDIC_TRANSLATIONS,
+  bg: async () => (await import('./wave6Europe')).WAVE6_EUROPE_TRANSLATIONS,
+  sk: async () => (await import('./wave6Europe')).WAVE6_EUROPE_TRANSLATIONS,
+  hr: async () => (await import('./wave6Europe')).WAVE6_EUROPE_TRANSLATIONS,
+};
+
+export function isLocaleLoaded(locale: LocaleCode): boolean {
+  return Boolean(TRANSLATION_CACHE[locale]);
+}
+
+export async function loadLocaleTranslations(locale: LocaleCode): Promise<TranslationDictionary> {
+  if (TRANSLATION_CACHE[locale]) {
+    return TRANSLATION_CACHE[locale]!;
+  }
+  const loader = WAVE_LOADERS[locale];
+  if (!loader) {
+    return TRANSLATION_CACHE.en!;
+  }
+  const loaded = await loader();
+  Object.assign(TRANSLATION_CACHE, loaded);
+  return TRANSLATION_CACHE[locale] || TRANSLATION_CACHE.en!;
+}
+
 export function getTranslations(locale: LocaleCode): TranslationDictionary {
-  return TRANSLATIONS[locale] || TRANSLATIONS.en;
+  return TRANSLATION_CACHE[locale] || TRANSLATION_CACHE.en!;
 }

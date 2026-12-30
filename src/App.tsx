@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Link2, Printer, Search, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Link2, Printer, Search, X } from 'lucide-react';
 import {
   COUNTRIES,
   COUNTRY_BY_SLUG,
@@ -8,6 +8,7 @@ import {
 } from './data/countries';
 import { DEFAULT_EXCHANGE_RATES_USD, LAST_FX_UPDATED } from './data/exchangeRates';
 import { getCityById, getMonthlyLivingTotal } from './data/pppCities';
+import { TAX_AUTHORITIES } from './data/taxAuthorities';
 import { CountrySlug, CurrencyCode, WorldRegion } from './types/tax';
 import { calculateTax } from './utils/taxEngine';
 import { formatMoney, formatPercent, formatSalaryLabelForCountry } from './utils/formatters';
@@ -30,13 +31,16 @@ import { SalaryLadder } from './components/SalaryLadder';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { getTotalProgrammaticRouteCount } from './data/programmaticSalaries';
 import { LocaleCode, stripLocalePrefix, withLocalePrefix } from './i18n/config';
-import { getTranslations } from './i18n/translations';
+import { ensureLocaleFont } from './i18n/fontLoader';
+import { getTranslations, isLocaleLoaded, loadLocaleTranslations } from './i18n/translations';
 
 type ActiveTab = 'breakdown' | 'ppp' | 'reverse' | 'compare' | 'bonus';
 
 const TRUST_KINDS = new Set<TrustRouteKind>([
   'about',
   'methodology',
+  'editorial-policy',
+  'guides',
   'privacy-policy',
   'terms',
   'contact',
@@ -148,7 +152,26 @@ export default function App() {
     };
   }, []);
 
-  const t = useMemo(() => getTranslations(locale), [locale]);
+  const [translationVersion, setTranslationVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    ensureLocaleFont(locale);
+    if (!isLocaleLoaded(locale)) {
+      loadLocaleTranslations(locale)
+        .then(() => {
+          if (active) setTranslationVersion((v) => v + 1);
+        })
+        .catch(() => {
+          // Falls back cleanly to English if chunk fails to fetch
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
+  const t = useMemo(() => getTranslations(locale), [locale, translationVersion]);
 
   const country = COUNTRY_BY_SLUG[countrySlug];
   const selectedCity = useMemo(() => getCityById(cityId, countrySlug), [cityId, countrySlug]);
@@ -195,7 +218,7 @@ export default function App() {
       cityName: selectedCity.name,
       monthlySavingsLocal,
     });
-  }, [locale, routeKind, countrySlug, result, selectedRegion?.name, regionSlug, citySlug, selectedCity.name, monthlySavingsLocal]);
+  }, [locale, translationVersion, routeKind, countrySlug, result, selectedRegion?.name, regionSlug, citySlug, selectedCity.name, monthlySavingsLocal]);
 
   // Sync dynamic <title>, <meta description>, canonical tag, and JSON-LD schema
   useEffect(() => {
@@ -557,6 +580,18 @@ export default function App() {
               }`}
             >
               {t.nav.netToGross}
+            </a>
+            <a
+              href="/guides"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/guides');
+              }}
+              className={`hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 ${
+                routeKind === 'guides' ? 'text-slate-900 underline underline-offset-4 decoration-emerald-600' : ''
+              }`}
+            >
+              Guides
             </a>
           </nav>
 
@@ -940,6 +975,18 @@ export default function App() {
                     </li>
                   ))}
                 </ul>
+                <div className="pt-2 border-t border-slate-100 flex flex-col gap-1 text-[11px] text-slate-500">
+                  <span>Official tax authority:</span>
+                  <a
+                    href={TAX_AUTHORITIES[countrySlug].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:text-emerald-800 hover:underline underline-offset-2 w-fit"
+                  >
+                    {TAX_AUTHORITIES[countrySlug].agency} ({TAX_AUTHORITIES[countrySlug].acronym})
+                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </section>
 
@@ -1197,6 +1244,16 @@ export default function App() {
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <nav aria-label="Trust and policy links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
+                href="/guides"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/guides');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'guides' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                Guides
+              </a>
+              <a
                 href="/about"
                 onClick={(e) => {
                   e.preventDefault();
@@ -1215,6 +1272,16 @@ export default function App() {
                 className={`hover:text-slate-900 ${routeKind === 'methodology' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
               >
                 {t.footer.methodology}
+              </a>
+              <a
+                href="/editorial-policy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/editorial-policy');
+                }}
+                className={`hover:text-slate-900 ${routeKind === 'editorial-policy' ? 'text-slate-900 font-medium underline underline-offset-4' : ''}`}
+              >
+                Editorial Policy
               </a>
               <a
                 href="/privacy-policy"

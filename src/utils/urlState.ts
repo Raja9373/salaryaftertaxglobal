@@ -7,7 +7,14 @@ import { CalculatorUrlState, CountrySlug, CurrencyCode } from '../types/tax';
 const VALID_COUNTRIES = new Set<string>(Object.keys(COUNTRY_BY_SLUG));
 const VALID_TABS = new Set(['breakdown', 'ppp', 'reverse', 'compare', 'bonus']);
 
-export type TrustRouteKind = 'about' | 'methodology' | 'privacy-policy' | 'terms' | 'contact';
+export type TrustRouteKind =
+  | 'about'
+  | 'methodology'
+  | 'editorial-policy'
+  | 'guides'
+  | 'privacy-policy'
+  | 'terms'
+  | 'contact';
 
 export interface ParsedRoute {
   locale: LocaleCode;
@@ -31,6 +38,8 @@ export function parseRoutePath(pathname: string): ParsedRoute {
   if (clean === '/reverse-calculator') return { locale, basePath: '/reverse-calculator', kind: 'reverse' };
   if (clean === '/about') return { locale, basePath: '/about', kind: 'about' };
   if (clean === '/methodology') return { locale, basePath: '/methodology', kind: 'methodology' };
+  if (clean === '/editorial-policy') return { locale, basePath: '/editorial-policy', kind: 'editorial-policy' };
+  if (clean === '/guides') return { locale, basePath: '/guides', kind: 'guides' };
   if (clean === '/privacy-policy') return { locale, basePath: '/privacy-policy', kind: 'privacy-policy' };
   if (clean === '/terms') return { locale, basePath: '/terms', kind: 'terms' };
   if (clean === '/contact') return { locale, basePath: '/contact', kind: 'contact' };

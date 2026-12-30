@@ -2,9 +2,12 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   Calculator,
   Check,
   Copy,
+  ExternalLink,
+  FileCheck2,
   Globe2,
   Lock,
   Mail,
@@ -12,8 +15,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { SITE_CONFIG, TrustPageSlug } from '../config/site';
-import { TAX_YEAR } from '../data/countries';
+import { COUNTRIES, TAX_YEAR } from '../data/countries';
 import { LAST_FX_UPDATED } from '../data/exchangeRates';
+import { TAX_AUTHORITIES } from '../data/taxAuthorities';
+import { GuidesPageContent } from './GuidesPage';
 
 interface TrustPageProps {
   page: TrustPageSlug;
@@ -22,8 +27,10 @@ interface TrustPageProps {
 }
 
 const TRUST_NAV_ITEMS: { slug: TrustPageSlug; label: string }[] = [
+  { slug: '/guides', label: 'Guides' },
   { slug: '/about', label: 'About' },
   { slug: '/methodology', label: 'Methodology' },
+  { slug: '/editorial-policy', label: 'Editorial Policy' },
   { slug: '/privacy-policy', label: 'Privacy Policy' },
   { slug: '/terms', label: 'Terms & Disclaimer' },
   { slug: '/contact', label: 'Contact' },
@@ -73,8 +80,10 @@ export function TrustPage({ page, onNavigate, homeHref }: TrustPageProps) {
         </nav>
       </div>
 
+      {page === '/guides' && <GuidesPageContent onNavigate={onNavigate} />}
       {page === '/about' && <AboutContent onNavigate={onNavigate} />}
       {page === '/methodology' && <MethodologyContent onNavigate={onNavigate} />}
+      {page === '/editorial-policy' && <EditorialPolicyContent onNavigate={onNavigate} />}
       {page === '/privacy-policy' && <PrivacyPolicyContent onNavigate={onNavigate} />}
       {page === '/terms' && <TermsContent onNavigate={onNavigate} />}
       {page === '/contact' && <ContactContent onNavigate={onNavigate} />}
@@ -324,7 +333,30 @@ function MethodologyContent({ onNavigate }: { onNavigate: (path: string) => void
           in every jurisdiction.
         </p>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Notice an outdated bracket, threshold, or city baseline? Please share the official
+          Review our verification standards and official revenue agency references for all{' '}
+          {SITE_CONFIG.countryCount} countries on our{' '}
+          <a
+            href="/editorial-policy"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/editorial-policy');
+            }}
+            className="text-emerald-700 font-medium underline underline-offset-2 hover:text-emerald-800"
+          >
+            Editorial Policy &amp; Official Sources
+          </a>{' '}
+          page, or explore practical tax explainers in our{' '}
+          <a
+            href="/guides"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/guides');
+            }}
+            className="text-emerald-700 font-medium underline underline-offset-2 hover:text-emerald-800"
+          >
+            Global Tax Guides
+          </a>
+          . Notice an outdated bracket, threshold, or city baseline? Please share the official
           government source via our{' '}
           <a
             href="/contact"
@@ -338,6 +370,184 @@ function MethodologyContent({ onNavigate }: { onNavigate: (path: string) => void
           </a>
           .
         </p>
+      </section>
+    </article>
+  );
+}
+
+function EditorialPolicyContent({ onNavigate }: { onNavigate: (path: string) => void }) {
+  return (
+    <article className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 space-y-8">
+      <div className="space-y-3 max-w-3xl">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+          <FileCheck2 className="w-4 h-4" aria-hidden="true" />
+          Editorial Policy &amp; Official Sources
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          How we source, review, and update {TAX_YEAR} tax data
+        </h2>
+        <p className="text-base text-slate-600 leading-relaxed">
+          Accuracy and transparency are essential for financial calculators. Every tax model,
+          exchange-rate baseline, and educational guide published on {SITE_CONFIG.domain} follows
+          the sourcing, review, and independence standards below.
+        </p>
+        <div className="pt-1 flex flex-wrap gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+            Active Tax Year: <strong className="text-slate-900">{TAX_YEAR}</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-900 font-mono tabular-nums">
+            FX baseline synced: {LAST_FX_UPDATED}
+          </span>
+        </div>
+      </div>
+
+      <section className="space-y-3 max-w-3xl">
+        <h3 className="text-lg font-semibold text-slate-900">1. Primary Source Hierarchy</h3>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          When reviewing personal income tax brackets, standard deductions, personal allowances,
+          and mandatory employee social insurance caps, we prioritize primary government
+          publications — national revenue authorities, finance ministries, statutory gazettes, and
+          official payroll circulars. Where {TAX_YEAR} legislative budgets are pending final
+          enactment, baselines use the latest published rates or indexed estimates clearly labeled
+          as estimates.
+        </p>
+      </section>
+
+      <section className="space-y-3 max-w-3xl border-t border-slate-100 pt-6">
+        <h3 className="text-lg font-semibold text-slate-900">2. Review &amp; Update Cadence</h3>
+        <ul className="list-disc ps-5 text-sm text-slate-600 space-y-1.5 leading-relaxed">
+          <li>
+            <strong>Currency Exchange Rates:</strong> Automatically refreshed weekly from the
+            public, no-key Frankfurter API (with static fallbacks for non-listed currencies). Last
+            synced on <span className="font-mono text-slate-900">{LAST_FX_UPDATED}</span>.
+          </li>
+          <li>
+            <strong>Tax Rules &amp; Contribution Caps:</strong> Reviewed ahead of each annual tax
+            year and updated when official mid-year rate changes are confirmed or reported by users
+            with official source links.
+          </li>
+          <li>
+            <strong>City Living-Cost Baselines:</strong> Reviewed periodically as illustrative
+            single-adult monthly benchmarks; every category remains editable inside the PPP tab.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-3 max-w-3xl border-t border-slate-100 pt-6">
+        <h3 className="text-lg font-semibold text-slate-900">3. Editorial Independence &amp; Advertising Disclosure</h3>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          {SITE_CONFIG.domain} is free to use and does not accept paid placement to alter tax
+          calculations, country rankings, or guide recommendations. When advertising is enabled, it
+          is served through standard third-party programmatic networks (such as Google AdSense) and
+          kept visually separate from calculator outputs.
+        </p>
+      </section>
+
+      <section className="space-y-3 max-w-3xl border-t border-slate-100 pt-6">
+        <h3 className="text-lg font-semibold text-slate-900">4. Scope &amp; Corrections Policy</h3>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Figures represent <strong>informational single-filer estimates</strong> and never
+          constitute legal, accounting, or tax filing advice. If you spot a discrepancy against an
+          official tax authority schedule, please send the country, tax year, affected bracket, and
+          an official government link via our{' '}
+          <a
+            href="/contact"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/contact');
+            }}
+            className="text-emerald-700 font-medium underline underline-offset-2 hover:text-emerald-800"
+          >
+            Contact page
+          </a>
+          . You can also explore our formula overview on the{' '}
+          <a
+            href="/methodology"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/methodology');
+            }}
+            className="text-emerald-700 font-medium underline underline-offset-2 hover:text-emerald-800"
+          >
+            Methodology page
+          </a>{' '}
+          and read our{' '}
+          <a
+            href="/guides"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/guides');
+            }}
+            className="text-emerald-700 font-medium underline underline-offset-2 hover:text-emerald-800"
+          >
+            Tax Guides
+          </a>
+          .
+        </p>
+      </section>
+
+      <section className="space-y-4 border-t border-slate-100 pt-6">
+        <div className="space-y-1 max-w-3xl">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            Primary Government Portals
+          </div>
+          <h3 className="text-lg font-semibold text-slate-900">
+            Official tax authorities for all {COUNTRIES.length} supported countries
+          </h3>
+          <p className="text-xs text-slate-500">
+            Verify current statutory rules, filing deadlines, and personal exemptions directly with
+            your national revenue agency.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full text-start text-xs sm:text-sm border-collapse">
+            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th className="py-2.5 px-3 sm:px-4 font-semibold text-start">Country</th>
+                <th className="py-2.5 px-3 sm:px-4 font-semibold text-start">Tax Authority</th>
+                <th className="py-2.5 px-3 sm:px-4 font-semibold text-start">Official Website</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {COUNTRIES.map((c) => {
+                const auth = TAX_AUTHORITIES[c.slug];
+                return (
+                  <tr key={c.slug} className="hover:bg-slate-50/70">
+                    <td className="py-2.5 px-3 sm:px-4 font-medium text-slate-900 whitespace-nowrap">
+                      <a
+                        href={`/${c.routeSlug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/${c.routeSlug}`);
+                        }}
+                        className="hover:text-emerald-700 hover:underline underline-offset-2"
+                      >
+                        {c.name}
+                      </a>
+                    </td>
+                    <td className="py-2.5 px-3 sm:px-4 text-slate-600">
+                      {auth.agency}{' '}
+                      <span className="text-slate-400 font-mono text-[11px]">({auth.acronym})</span>
+                    </td>
+                    <td className="py-2.5 px-3 sm:px-4 whitespace-nowrap">
+                      <a
+                        href={auth.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-medium underline underline-offset-2"
+                      >
+                        {new URL(auth.url).hostname.replace(/^www\./, '')}
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
     </article>
   );

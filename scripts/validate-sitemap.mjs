@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 
 const EXPECTED_PREFIX = 'https://www.salaryaftertaxglobal.com/';
-const SITEMAP_PATH = path.resolve(process.cwd(), 'public', 'sitemap.xml');
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+const SITEMAP_PATH = path.join(PUBLIC_DIR, 'sitemap.xml');
 
 function appendStepSummary(markdown) {
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;
@@ -25,96 +26,130 @@ function fail(errors) {
   process.exit(1);
 }
 
+function validateUrlsetXml(xml, label, globalSeen, counters, errors) {
+  if (!xml.trimStart().startsWith('<?xml')) {
+    errors.push(`[${label}] Missing XML declaration (\`<?xml ... ?>\`).`);
+  }
+  if (!xml.includes('<urlset') || !xml.includes('</urlset>')) {
+    errors.push(`[${label}] Missing \`<urlset>\` root opening or closing tag.`);
+  }
+
+  const urlBlocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  const openUrlCount = (xml.match(/<url>/g) || []).length;
+  const closeUrlCount = (xml.match(/<\/url>/g) || []).length;
+
+  if (openUrlCount !== closeUrlCount) {
+    errors.push(`[${label}] Unbalanced <url> tags: ${openUrlCount} opening vs ${closeUrlCount} closing.`);
+  }
+  if (urlBlocks.length === 0) {
+    errors.push(`[${label}] No <url> entries found.`);
+  }
+
+  const allLocs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim());
+  if (allLocs.length !== urlBlocks.length) {
+    errors.push(`[${label}] Mismatch between <url> entries (${urlBlocks.length}) and <loc> tags (${allLocs.length}).`);
+  }
+
+  for (let i = 0; i < urlBlocks.length; i++) {
+    const block = urlBlocks[i];
+    const locMatch = block.match(/<loc>(.*?)<\/loc>/);
+    const lastmodMatch = block.match(/<lastmod>(.*?)<\/lastmod>/);
+
+    if (!locMatch || !locMatch[1].trim()) {
+      errors.push(`[${label}] Entry #${i + 1} is missing a non-empty <loc> tag.`);
+      continue;
+    }
+
+    const loc = locMatch[1].trim();
+    counters.total += 1;
+
+    if (globalSeen.has(loc)) {
+      counters.duplicates.push(loc);
+    } else {
+      globalSeen.add(loc);
+    }
+
+    if (!loc.startsWith(EXPECTED_PREFIX)) {
+      counters.invalidOrigin.push(loc);
+    }
+    if (loc.includes('?')) {
+      counters.withQueryParams.push(loc);
+    }
+    if (!lastmodMatch || !lastmodMatch[1].trim()) {
+      counters.missingLastmod.push(loc);
+    }
+  }
+}
+
 if (!fs.existsSync(SITEMAP_PATH)) {
   fail([`Missing sitemap file at ${SITEMAP_PATH}. Run \`npm run sitemap\` or \`npm run build\` first.`]);
 }
 
-const xml = fs.readFileSync(SITEMAP_PATH, 'utf-8');
+const rootXml = fs.readFileSync(SITEMAP_PATH, 'utf-8');
 const errors = [];
+const globalSeen = new Set();
+const counters = {
+  total: 0,
+  duplicates: [],
+  invalidOrigin: [],
+  withQueryParams: [],
+  missingLastmod: [],
+};
 
-// Basic XML envelope checks
-if (!xml.trimStart().startsWith('<?xml')) {
-  errors.push('Sitemap is missing XML declaration (`<?xml ... ?>`).');
-}
-if (!xml.includes('<urlset') || !xml.includes('</urlset>')) {
-  errors.push('Sitemap is missing `<urlset>` root opening or closing tag.');
+let childCount = 0;
+
+if (rootXml.includes('<sitemapindex')) {
+  if (!rootXml.trimStart().startsWith('<?xml')) {
+    errors.push('Sitemap index is missing XML declaration (`<?xml ... ?>`).');
+  }
+  if (!rootXml.includes('</sitemapindex>')) {
+    errors.push('Sitemap index is missing closing `</sitemapindex>` tag.');
+  }
+
+  const childLocs = [...rootXml.matchAll(/<sitemap>[\s\S]*?<loc>(.*?)<\/loc>[\s\S]*?<\/sitemap>/g)].map((m) =>
+    m[1].trim()
+  );
+  if (childLocs.length === 0) {
+    errors.push('Sitemap index contains zero `<sitemap>` entries.');
+  }
+
+  for (const childLoc of childLocs) {
+    if (!childLoc.startsWith(EXPECTED_PREFIX)) {
+      errors.push(`Child sitemap URL does not match canonical origin: ${childLoc}`);
+      continue;
+    }
+    const relPath = childLoc.slice(EXPECTED_PREFIX.length);
+    const localPath = path.join(PUBLIC_DIR, relPath);
+    if (!fs.existsSync(localPath)) {
+      errors.push(`Missing child sitemap file: public/${relPath}`);
+      continue;
+    }
+    childCount += 1;
+    const childXml = fs.readFileSync(localPath, 'utf-8');
+    validateUrlsetXml(childXml, relPath, globalSeen, counters, errors);
+  }
+} else {
+  validateUrlsetXml(rootXml, 'sitemap.xml', globalSeen, counters, errors);
 }
 
-// Extract <url> blocks
-const urlBlocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
-const openUrlCount = (xml.match(/<url>/g) || []).length;
-const closeUrlCount = (xml.match(/<\/url>/g) || []).length;
-
-if (openUrlCount !== closeUrlCount) {
-  errors.push(`Unbalanced <url> tags: ${openUrlCount} opening vs ${closeUrlCount} closing.`);
-}
-if (urlBlocks.length === 0) {
-  errors.push('No <url> entries found in public/sitemap.xml.');
-}
-
-// Also inspect raw <loc> count to ensure none exist outside <url> blocks
-const allLocs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim());
-if (allLocs.length !== urlBlocks.length) {
+if (counters.duplicates.length > 0) {
   errors.push(
-    `Mismatch between <url> entries (${urlBlocks.length}) and <loc> tags (${allLocs.length}).`
+    `Found ${counters.duplicates.length} duplicate <loc> URL(s): ${counters.duplicates.slice(0, 5).join(', ')}${counters.duplicates.length > 5 ? ' ...' : ''}`
   );
 }
-
-const seen = new Set();
-const duplicates = [];
-const invalidOrigin = [];
-const withQueryParams = [];
-const missingLastmod = [];
-
-for (let i = 0; i < urlBlocks.length; i++) {
-  const block = urlBlocks[i];
-  const locMatch = block.match(/<loc>(.*?)<\/loc>/);
-  const lastmodMatch = block.match(/<lastmod>(.*?)<\/lastmod>/);
-
-  if (!locMatch || !locMatch[1].trim()) {
-    errors.push(`Entry #${i + 1} is missing a non-empty <loc> tag.`);
-    continue;
-  }
-
-  const loc = locMatch[1].trim();
-
-  if (seen.has(loc)) {
-    duplicates.push(loc);
-  } else {
-    seen.add(loc);
-  }
-
-  if (!loc.startsWith(EXPECTED_PREFIX)) {
-    invalidOrigin.push(loc);
-  }
-
-  if (loc.includes('?')) {
-    withQueryParams.push(loc);
-  }
-
-  if (!lastmodMatch || !lastmodMatch[1].trim()) {
-    missingLastmod.push(loc);
-  }
-}
-
-if (duplicates.length > 0) {
+if (counters.invalidOrigin.length > 0) {
   errors.push(
-    `Found ${duplicates.length} duplicate <loc> URL(s): ${duplicates.slice(0, 5).join(', ')}${duplicates.length > 5 ? ' ...' : ''}`
+    `Found ${counters.invalidOrigin.length} URL(s) not starting with ${EXPECTED_PREFIX}: ${counters.invalidOrigin.slice(0, 5).join(', ')}${counters.invalidOrigin.length > 5 ? ' ...' : ''}`
   );
 }
-if (invalidOrigin.length > 0) {
+if (counters.withQueryParams.length > 0) {
   errors.push(
-    `Found ${invalidOrigin.length} URL(s) not starting with ${EXPECTED_PREFIX}: ${invalidOrigin.slice(0, 5).join(', ')}${invalidOrigin.length > 5 ? ' ...' : ''}`
+    `Found ${counters.withQueryParams.length} URL(s) containing query parameters (e.g. ?lang=): ${counters.withQueryParams.slice(0, 5).join(', ')}${counters.withQueryParams.length > 5 ? ' ...' : ''}`
   );
 }
-if (withQueryParams.length > 0) {
+if (counters.missingLastmod.length > 0) {
   errors.push(
-    `Found ${withQueryParams.length} URL(s) containing query parameters (e.g. ?lang=): ${withQueryParams.slice(0, 5).join(', ')}${withQueryParams.length > 5 ? ' ...' : ''}`
-  );
-}
-if (missingLastmod.length > 0) {
-  errors.push(
-    `Found ${missingLastmod.length} URL(s) missing a valid <lastmod> tag: ${missingLastmod.slice(0, 5).join(', ')}${missingLastmod.length > 5 ? ' ...' : ''}`
+    `Found ${counters.missingLastmod.length} URL(s) missing a valid <lastmod> tag: ${counters.missingLastmod.slice(0, 5).join(', ')}${counters.missingLastmod.length > 5 ? ' ...' : ''}`
   );
 }
 
@@ -122,7 +157,8 @@ if (errors.length > 0) {
   fail(errors);
 }
 
-const summaryLine = `Total URLs: ${allLocs.length} | Duplicates: 0 | Status: PASS`;
+const modeLabel = childCount > 0 ? `Sitemap Index (${childCount} child files)` : 'Single urlset';
+const summaryLine = `Mode: ${modeLabel} | Total URLs: ${counters.total} | Duplicates: 0 | Status: PASS`;
 console.log(summaryLine);
 
 appendStepSummary(
@@ -130,7 +166,8 @@ appendStepSummary(
     '### Weekly Sitemap Audit',
     '',
     `- **Status:** PASS`,
-    `- **Total URLs:** \`${allLocs.length}\``,
+    `- **Format:** ${modeLabel}`,
+    `- **Total URLs:** \`${counters.total}\``,
     `- **Duplicates:** \`0\``,
     `- **Canonical Origin Check:** All start with \`${EXPECTED_PREFIX}\``,
     `- **Query Parameters (\`?lang=\` / \`?\`):** \`0\``,
