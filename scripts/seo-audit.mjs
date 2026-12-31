@@ -31,9 +31,27 @@ if (ads && !ads.includes('pub-9048615701580913')) {
   errors.push('public/ads.txt does not contain expected publisher ID pub-9048615701580913.');
 }
 checkFile('public/satg2026idx9f4a8c2e1b7d3058a4f6.txt');
+checkFile('public/favicon.ico');
 checkFile('public/favicon.svg');
+checkFile('public/favicon-16x16.png');
+checkFile('public/favicon-32x32.png');
+checkFile('public/favicon-48x48.png');
+checkFile('public/apple-touch-icon.png');
+checkFile('public/icon-192.png');
+checkFile('public/icon-512.png');
 checkFile('public/site.webmanifest');
 checkFile('public/og-image.jpg');
+const ogPreviewPath = path.join(ROOT, 'public/og-preview-2027.jpg');
+if (!fs.existsSync(ogPreviewPath)) {
+  errors.push('Missing required file: public/og-preview-2027.jpg');
+} else {
+  const ogBytes = fs.statSync(ogPreviewPath).size;
+  if (ogBytes > 300 * 1024) {
+    warnings.push(`public/og-preview-2027.jpg is ${(ogBytes / 1024).toFixed(1)} KB (>300 KB WhatsApp preview limit).`);
+  } else {
+    checks.push(`OK: public/og-preview-2027.jpg (${(ogBytes / 1024).toFixed(1)} KB — under 300 KB WhatsApp limit)`);
+  }
+}
 
 // 2. index.html critical SEO tags
 const indexHtml = checkFile('index.html');

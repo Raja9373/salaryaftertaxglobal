@@ -14,7 +14,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|sitemaps/|sitemap\\.xml$|robots\\.txt$|ads\\.txt$|satg2026idx9f4a8c2e1b7d3058a4f6\\.txt$|favicon\\.ico$|favicon\\.svg$|og-image\\.jpg$|site\\.webmanifest$).*)",
+      "source": "/((?!assets/|sitemaps/|sitemap\\.xml$|robots\\.txt$|ads\\.txt$|satg2026idx9f4a8c2e1b7d3058a4f6\\.txt$|favicon\\.ico$|favicon\\.svg$|favicon-16x16\\.png$|favicon-32x32\\.png$|favicon-48x48\\.png$|apple-touch-icon\\.png$|icon-192\\.png$|icon-512\\.png$|og-image\\.jpg$|og-preview-2027\\.jpg$|site\\.webmanifest$).*)",
       "destination": "/index.html"
     }
   ],
@@ -72,20 +72,49 @@
       ]
     },
     {
+      "source": "/og-preview-2027.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        },
+        {
+          "key": "Content-Type",
+          "value": "image/jpeg"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
       "source": "/og-image.jpg",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800"
+        },
+        {
+          "key": "Content-Type",
+          "value": "image/jpeg"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     },
     {
-      "source": "/favicon.svg",
+      "source": "/(favicon\\.ico|favicon\\.svg|favicon-16x16\\.png|favicon-32x32\\.png|favicon-48x48\\.png|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     },

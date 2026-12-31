@@ -479,7 +479,8 @@ export function applySeoHead(payload: PageSeoPayload): void {
     el.setAttribute('content', content);
   };
 
-  const ogImageUrl = `${CANONICAL_ORIGIN}/og-image.jpg`;
+  const ogImageUrl = `${CANONICAL_ORIGIN}/og-preview-2027.jpg`;
+  const ogImageAlt = `${SITE_CONFIG.name} — ${TAX_YEAR} Global After-Tax Salary & PPP Calculator`;
 
   setMeta('meta[name="description"]', 'name', 'description', payload.description);
   setMeta(
@@ -503,18 +504,16 @@ export function applySeoHead(payload: PageSeoPayload): void {
   setMeta('meta[property="og:url"]', 'property', 'og:url', payload.canonicalUrl);
   setMeta('meta[property="og:locale"]', 'property', 'og:locale', payload.ogLocale);
   setMeta('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  setMeta('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', ogImageUrl);
+  setMeta('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/jpeg');
   setMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1200');
   setMeta('meta[property="og:image:height"]', 'property', 'og:image:height', '630');
-  setMeta(
-    'meta[property="og:image:alt"]',
-    'property',
-    'og:image:alt',
-    `${SITE_CONFIG.name} — ${TAX_YEAR} Global After-Tax Salary & PPP Calculator`
-  );
+  setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', ogImageAlt);
   setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
   setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', payload.title);
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', payload.description);
   setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
+  setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', ogImageAlt);
 
   // Self-referencing canonical tag
   let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -558,7 +557,9 @@ export function applySeoHead(payload: PageSeoPayload): void {
       email: SITE_CONFIG.contactEmail,
       logo: {
         '@type': 'ImageObject',
-        url: `${CANONICAL_ORIGIN}/favicon.svg`,
+        url: `${CANONICAL_ORIGIN}/icon-512.png`,
+        width: 512,
+        height: 512,
       },
     },
     {
